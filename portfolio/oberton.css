@@ -343,7 +343,11 @@
   clip-path: polygon(0 0, 100% 50%, 0 100%);
   background: currentColor;
 }
+.ot-message a {
+  text-decoration: underline;
+}
 .playing .ot-icons {
+  background: linear-gradient(to right, currentColor 35%, transparent 35% 65%, currentColor 65%);
   clip-path: none;
 }
 .ot-message {

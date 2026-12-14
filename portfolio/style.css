@@ -33,10 +33,13 @@
 }
 :root {
   --p: 4.2vw;
-  --ink: #222122;
-  --red: #c8242d;
-  --paper: #f8f6f1;
-  --line: #cfcac3;
+  --ink: #151515;
+  --red: #d62e22;
+  --paper: #f6f2eb;
+  --line: #d8d1c7;
+  --dark: #050505;
+  --graphite: #4b4b4b;
+  --stone: #8f877c;
   --ease: cubic-bezier(0.18, 0.82, 0.22, 1);
   scroll-behavior: smooth;
   scroll-padding-top: 86px;
@@ -224,7 +227,7 @@ h1 em {
   max-width: 22em;
   font-size: clamp(16px, 1.25vw, 23px);
   letter-spacing: -0.02em;
-  color: #514e4b;
+  color: var(--graphite);
 }
 .copy p {
   width: 85%;
@@ -239,7 +242,7 @@ h1 em {
 .ctrl button {
   display: grid;
   place-items: center;
-  border: 1px solid #aca7a0;
+  border: 1px solid var(--line);
   border-radius: 50%;
   width: 43px;
   height: 43px;
@@ -281,7 +284,7 @@ h3 span {
   font-size: 14px;
   letter-spacing: 0;
   margin-left: 12px;
-  color: #645f5c;
+  color: var(--graphite);
 }
 .ctrl {
   font-size: 13px;
@@ -387,7 +390,7 @@ h2 {
   background: #ff3b19;
 }
 .picture.deck {
-  background: #e2ddd6;
+  background: var(--line);
 }
 .picture.legacy {
   background: #ebe7de;
@@ -402,9 +405,9 @@ h2 {
 #film {
   margin-inline: 0;
   padding: 6vw var(--p);
-  background: #222123;
+  background: var(--ink);
   color: var(--paper);
-  --line: #222123;
+  --line: var(--ink);
 }
 .cinema {
   display: grid;
@@ -414,7 +417,7 @@ h2 {
 .cinema video {
   width: 100%;
   aspect-ratio: 16/9;
-  background: #171617;
+  background: var(--ink);
 }
 .cinema > div + div video {
   aspect-ratio: 9/16;
@@ -422,7 +425,7 @@ h2 {
 .cinema p,
 #film .head p,
 .cinema h3 span {
-  color: #d4d0ca;
+  color: var(--line);
 }
 .cinema p {
   margin: 18px 0 30px;
@@ -657,7 +660,7 @@ textarea,
 select {
   width: 100%;
   padding: 12px;
-  border: 1px solid #aaa49e;
+  border: 1px solid var(--line);
   margin-top: 6px;
   border-radius: 4px;
   font-size: 16px;
@@ -1110,7 +1113,7 @@ textarea {
   color: var(--paper);
 }
 .concept {
-  color: #5d5a58;
+  color: var(--graphite);
   margin-top: -1.6vw;
 }
 .space {
@@ -1136,7 +1139,7 @@ textarea {
   height: 100%;
 }
 #rail {
-  background: #242326;
+  background: var(--ink);
   color: var(--paper);
   margin: 0 calc(-1 * var(--p));
   padding: 4vw 0 2vw;
@@ -1241,7 +1244,7 @@ figure {
   letter-spacing: -0.04em;
 }
 .screening figcaption span {
-  color: #d2cfcb;
+  color: var(--line);
   font-size: 14px;
 }
 .screening figcaption b {
@@ -1320,10 +1323,10 @@ article .caseMovie:not(.orb) {
 }
 #case[data-kind='6'] .bar {
   background: #201f24;
-  border-color: #494849;
+  border-color: var(--graphite);
 }
 #case[data-kind='6'] .pill {
-  color: #211d21;
+  color: var(--ink);
   background: #fff9ed;
 }
 #case[data-kind='6'] .pill:hover {
@@ -1383,7 +1386,7 @@ html {
     background: #13111b;
   }
   .screening figure:nth-child(2) figcaption {
-    background: #222123;
+    background: var(--ink);
     margin: 0;
     padding-top: 12px;
   }
@@ -1539,7 +1542,7 @@ article img,
 }
 .formats p {
   max-width: 29em;
-  color: #514e4b;
+  color: var(--graphite);
   font-size: 15px;
 }
 .bill,
@@ -2028,7 +2031,7 @@ header .pill:focus-visible {
 }
 ::selection {
   background: #ffdbd6;
-  color: #241e20;
+  color: var(--ink);
 }
 input,
 textarea {
@@ -2036,13 +2039,13 @@ textarea {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #69605d;
+  color: var(--graphite);
   opacity: 1;
 }
 input,
 textarea,
 select {
-  border-color: #827b76;
+  border-color: var(--graphite);
 }
 #case[open],
 #brief[open],
@@ -2081,7 +2084,7 @@ select {
   min-height: 46px;
 }
 #work .concept {
-  color: #595451;
+  color: var(--graphite);
 }
 #case .projectFoot {
   margin-top: 32px;
@@ -2206,9 +2209,6 @@ header img {
   max-width: 23em;
   line-height: 1.48;
 }
-.visual[data-scene='oberton']:after {
-  content: 'Открыть живую афишу';
-}
 #featured {
   display: flex;
   align-items: baseline;
@@ -2223,7 +2223,7 @@ header img {
   clip-path: polygon(5% 86%, 76% 15%, 20% 15%, 20% 1%, 100% 1%, 100% 81%, 86% 81%, 86% 24%, 15% 96%);
 }
 #featured span {
-  color: #554f4e;
+  color: var(--graphite);
 }
 #work {
   margin-top: 4.7vw;
@@ -2306,7 +2306,7 @@ header img {
 }
 .card .what {
   font-size: clamp(14px, 1.05vw, 18px);
-  color: #655e58;
+  color: var(--graphite);
   display: block;
   margin-top: 3px;
 }
@@ -2334,7 +2334,7 @@ header img {
 footer p {
   max-width: 34em;
   font-size: clamp(16px, 1.24vw, 22px);
-  color: #544f4a;
+  color: var(--graphite);
   margin: 15px 0 0;
 }
 .estimate button {
@@ -2352,7 +2352,7 @@ footer p {
 }
 .needed {
   margin-top: 14px;
-  color: #564e48;
+  color: var(--graphite);
 }
 .needed b {
   display: block;
@@ -2412,10 +2412,10 @@ header {
   margin-top: 10px;
 }
 #case[data-kind='6'] {
-  --line: #555056;
+  --line: var(--graphite);
 }
 #case[data-kind='6'] .case-contact p {
-  color: #e1dedb;
+  color: var(--line);
 }
 #case[data-kind='6'] .share:hover {
   color: #ffafa7;
@@ -2467,7 +2467,7 @@ header {
 .manual > span {
   display: block;
   font-size: 14px;
-  color: #635c58;
+  color: var(--graphite);
 }
 .manual {
   display: grid;
@@ -2491,7 +2491,7 @@ header {
 .copy-contact:after {
   content: 'Копировать';
   font-size: 13px;
-  color: #5b5550;
+  color: var(--graphite);
 }
 .copy-contact:hover:after {
   color: inherit;
@@ -2557,7 +2557,7 @@ header {
   letter-spacing: 0.03em;
 }
 .sku-detail {
-  background: #1b1916;
+  background: var(--ink);
   color: #ffdd73;
 }
 .sku-text {
@@ -2948,5 +2948,45 @@ header {
   }
   .service-page #featured:after {
     flex-shrink: 0;
+  }
+}
+
+header .pill,
+#estimate,
+#brief #telegram {
+  background: var(--red);
+  color: white;
+}
+header .pill:hover,
+#estimate:hover,
+#brief #telegram:hover {
+  background: var(--dark);
+}
+.ctrl button {
+  border-color: var(--stone);
+}
+.hero .visual[data-scene='red'] {
+  aspect-ratio: 3 / 2;
+}
+#case [data-work='red'] .duet .cut img {
+  aspect-ratio: 2 / 3;
+}
+#case [data-work='red'] .poster:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 66% 64% at 95% 100%, #050505bf, transparent);
+}
+#case [data-work='red'] .poster strong {
+  font-size: clamp(16px, 4.1vw, 70px);
+  left: auto;
+  right: 5%;
+  text-align: right;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+@media (max-width: 760px) {
+  #case [data-work='red'] .poster strong {
+    font-size: 4.8vw;
   }
 }

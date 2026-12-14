@@ -1,4 +1,4 @@
-// Обертон. One set of harmonics drives the printed curves and the synthesizer.
+// Обертон. Choose a concert to hear its fragment and change the graphic.
 const Oberton = (() => {
   const glyphO =
     'M63 -1C103 -1 126 18 126 50C126 82 103 101 63 101C23 101 0 82 0 50C0 18 23 -1 63 -1ZM63 20C45 20 34 31 34 50S45 80 63 80S92 69 92 50S81 20 63 20Z'
@@ -10,9 +10,9 @@ const Oberton = (() => {
  <path transform="translate(560)" d="${glyphO}"/>
  <path transform="translate(692)" d="M0 1H32V38H83V1H115V99H83V61H32V99H0Z"/></svg>`
   const themes = [
-    { name: 'Глубина', index: 2, level: 0.4, note: 110, phase: 0.51 },
-    { name: 'Стекло', index: 3, level: 0.54, note: 164.81, phase: 1.75 },
-    { name: 'Пульс', index: 5, level: 0.29, note: 130.81, phase: 3.2 },
+    { name: 'Глубина', index: 2, level: 0.4, phase: 0.51 },
+    { name: 'Стекло', index: 3, level: 0.54, phase: 1.75 },
+    { name: 'Пульс', index: 5, level: 0.29, phase: 3.2 },
   ]
   const tau = 2 * Math.PI
   // Draw parallel sections of a bent torus in an oblique projection.
@@ -69,8 +69,8 @@ const Oberton = (() => {
     ${wave(1152)}<div class="ot-legend"><span>0<b data-track>1</b></span><div><span class="ot-track-name">Глубина</span><span>ЗАЛ А　 /　 20:00</span></div>${lines}</div></div></div>
    <div class="ot-mixer"><small>01 / Живая афиша</small><h3>Как выглядит<br>звук?</h3>
    <p>Выберите один из трёх концертов. Его тембр задаёт рисунок на афише, билете и пластинке.</p>
-   <div class="ot-presets" role="group" aria-label="Концерт">${themes.map((v, i) => `<button data-tone="${i}" aria-pressed="${i === 0}"><span>0${i + 1}</span> ${v.name}<span class="ot-blip"></span></button>`).join('')}</div>
-   <button type="button" class="ot-sound"><span class="ot-icons" aria-hidden="true"></span><span>Послушать фрагмент</span></button><span class="ot-message" role="status"></span>
+   <div class="ot-presets" role="group" aria-label="Концерт">${themes.map((v, i) => `<button type="button" data-tone="${i}" aria-pressed="${i === 0}"><span>0${i + 1}</span> ${v.name}<span class="ot-blip"></span></button>`).join('')}</div>
+   <button type="button" class="ot-sound"><span class="ot-icons" aria-hidden="true"></span><span>Послушать фрагмент</span></button><span class="ot-message" role="status"></span><audio preload="none" hidden></audio>
    </div></div>
    <div class="ot-copy"><small>02 / Тираж</small><h3>Из зала на винил</h3><p>У каждого вечера свой конверт. Линии на обложке повторяют форму звука, а номер концерта связывает запись с билетом.</p></div>
    ${record()}
@@ -82,108 +82,140 @@ const Oberton = (() => {
    <div class="ot-copy"><small>03 / Леттеринг</small><h3>В ритме буквы «О»</h3><p>Две широкие «О» задают пропорции остальных букв. Этот ритм остаётся узнаваемым на афише и на маленькой этикетке.</p></div>
    <div class="ot-specimen" role="img" aria-label="Авторское начертание названия Обертон">${mark}</div>`
   }
-  let context = null,
-    active = null,
-    generation = 0,
-    frame,
-    lastTime = 0
-  function stop() {
-    generation++
-    cancelAnimationFrame(frame)
-    const now = active
-    if (!now) return
-    active = null
-    const { bus, voices, button, root, tone } = now
-    bus.gain.cancelScheduledValues(context.currentTime)
-    bus.gain.setTargetAtTime(0, context.currentTime, 0.015)
-    voices.forEach((v) => {
-      try {
-        v.stop(context.currentTime + 0.09)
-      } catch {}
-    })
-    button.classList.remove('playing')
-    button.lastElementChild.textContent = 'Послушать фрагмент'
-    if (root.isConnected) trace(root.querySelector('.ot-plakat canvas'), tone)
-  }
-  async function listen(root, tone) {
-    const button = root.querySelector('.ot-sound')
-    const seq = ++generation
-    try {
-      const Audio = window.AudioContext || window.webkitAudioContext
-      if (!context) context = new Audio()
-      await context.resume()
-      if (seq !== generation || !root.isConnected || document.hidden) return
-      const bus = context.createGain()
-      bus.gain.value = 0.102
-      bus.connect(context.destination)
-      const shape = themes[tone],
-        start = context.currentTime + 0.02,
-        voices = []
-      active = { bus, voices, button, root, tone }
-      const notes = [
-        [0, 7, 12, 16, 19, 14, 7, 12],
-        [12, 19, 23, 26, 19, 14, 11, 7],
-        [0, 12, 7, 10, 0, 15, 12, 7],
-      ][tone]
-      notes.forEach((note, i) => {
-        const at = start + i * [0.53, 0.42, 0.35][tone]
-        const freq = shape.note * 2 ** (note / 12)
-        ;[
-          [1, 0.68],
-          [shape.index, shape.level],
-          [shape.index + 1, 0.1],
-        ].forEach(([h, level]) => {
-          const src = context.createOscillator(),
-            envelope = context.createGain()
-          src.frequency.value = freq * h
-          envelope.gain.setValueAtTime(0, at)
-          envelope.gain.linearRampToValueAtTime(level, at + [0.16, 0.018, 0.036][tone])
-          envelope.gain.exponentialRampToValueAtTime(0.0001, at + [2.36, 1.84, 1.06][tone])
-          src.connect(envelope).connect(bus)
-          src.start(at)
-          src.stop(at + [2.4, 1.9, 1.1][tone])
-          voices.push(src)
-        })
-      })
-      button.classList.add('playing')
-      button.lastElementChild.textContent = 'Остановить звук'
-      voices.at(-1).onended = () => {
-        if (generation === seq) stop()
-      }
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const sheet = root.querySelector('.ot-plakat canvas')
-        function animate(t) {
-          if (generation !== seq) return
-          if (t - lastTime > 48) {
-            trace(sheet, tone, Math.sin((context.currentTime - start) * shape.index * 0.75) * 0.76)
-            lastTime = t
-          }
-          frame = requestAnimationFrame(animate)
-        }
-        frame = requestAnimationFrame(animate)
-      }
-    } catch {
-      stop()
-      root.querySelector('.ot-message').textContent = 'Звук недоступен. Рисунок можно менять без звука.'
+  let player = null
+  const audioPath = (tone) => '/assets/oberton-' + (tone + 1) + '.wav'
+
+  function showState(current, state) {
+    current.state = state
+    const { audio, button, message, sheet, tone } = current
+    const running = state === 'playing' || state === 'loading'
+    button.classList.toggle('playing', running)
+    button.lastElementChild.textContent = running
+      ? 'Пауза'
+      : state === 'paused'
+        ? 'Продолжить'
+        : 'Послушать фрагмент'
+    message.textContent = state === 'loading' ? 'Загрузка фрагмента…' : ''
+
+    if (current.frame) {
+      cancelAnimationFrame(current.frame)
+      current.frame = 0
+      if (sheet.isConnected) trace(sheet, tone)
     }
+    if (state !== 'playing' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    let lastDraw = 0
+    function animate(time) {
+      if (time - lastDraw > 48) {
+        trace(sheet, tone, Math.sin(audio.currentTime * themes[tone].index * 0.75) * 0.76)
+        lastDraw = time
+      }
+      current.frame = requestAnimationFrame(animate)
+    }
+    current.frame = requestAnimationFrame(animate)
   }
+
+  function stop() {
+    if (!player) return
+    player.request++
+    player.audio.pause()
+    if (player.audio.currentTime > 0) player.audio.currentTime = 0
+    showState(player, 'idle')
+  }
+
+  function showError(current) {
+    current.request++
+    current.audio.pause()
+    showState(current, 'error')
+    const link = document.createElement('a')
+    link.href = audioPath(current.tone)
+    link.target = '_blank'
+    link.rel = 'noopener'
+    link.textContent = 'Открыть WAV'
+    current.message.append('Не удалось воспроизвести фрагмент. ', link)
+  }
+
+  function listen(current, restart = false) {
+    const { audio, tone } = current
+    const request = ++current.request
+    const src = audioPath(tone)
+    if (audio.getAttribute('src') !== src || audio.error) {
+      audio.src = src
+    } else if (restart && audio.currentTime > 0) {
+      audio.currentTime = 0
+    }
+
+    showState(current, 'loading')
+    audio.play()?.then(
+      () => {
+        if (current === player && request === current.request && current.state === 'loading') {
+          showState(current, 'playing')
+        }
+      },
+      () => {
+        if (current === player && request === current.request) showError(current)
+      },
+    )
+  }
+
   function mount(root) {
-    let tone = 0
-    function select(index) {
-      const restart = !!active
-      stop()
-      tone = index
-      root.querySelectorAll('canvas').forEach((canvas) => trace(canvas, tone))
+    stop()
+    const current = {
+      audio: root.querySelector('audio'),
+      button: root.querySelector('.ot-sound'),
+      message: root.querySelector('.ot-message'),
+      sheet: root.querySelector('.ot-plakat canvas'),
+      tone: 0,
+      request: 0,
+      frame: 0,
+      state: 'idle',
+    }
+    player = current
+    const { audio, button } = current
+
+    function drawSelection(index) {
+      root.querySelectorAll('canvas').forEach((canvas) => trace(canvas, index))
       root.querySelectorAll('[data-track]').forEach((x) => (x.textContent = index + 1))
       root.querySelectorAll('.ot-track-name').forEach((x) => (x.textContent = themes[index].name))
       root.querySelector('.ot-date').textContent = 19 + index + ' / 09　20:00'
-      root.querySelectorAll('[data-tone]').forEach((x, i) => x.setAttribute('aria-pressed', i === tone))
-      root.querySelector('.ot-message').textContent = ''
-      if (restart) listen(root, tone)
+      root.querySelectorAll('[data-tone]').forEach((x, i) => x.setAttribute('aria-pressed', i === index))
     }
-    root.querySelectorAll('[data-tone]').forEach((x, i) => (x.onclick = () => select(i)))
-    root.querySelector('.ot-sound').onclick = () => (active ? stop() : listen(root, tone))
-    select(0)
+
+    root.querySelectorAll('[data-tone]').forEach((button, index) => {
+      button.onclick = () => {
+        current.tone = index
+        listen(current, true)
+        drawSelection(index)
+      }
+    })
+    button.onclick = () => {
+      if (current.state === 'loading' || current.state === 'playing') {
+        current.request++
+        audio.pause()
+        showState(current, 'paused')
+      } else {
+        listen(current)
+      }
+    }
+    audio.addEventListener('playing', () => {
+      if (current === player && current.state === 'loading' && !audio.paused) {
+        showState(current, 'playing')
+      }
+    })
+    audio.addEventListener('pause', () => {
+      if (current === player && current.state === 'playing' && audio.paused && !audio.ended) {
+        showState(current, 'paused')
+      }
+    })
+    audio.addEventListener('ended', () => {
+      if (current === player && audio.ended) showState(current, 'idle')
+    })
+    audio.addEventListener('error', () => {
+      if (current === player && audio.error && ['loading', 'playing'].includes(current.state)) {
+        showError(current)
+      }
+    })
+    drawSelection(0)
   }
   function series() {
     return (

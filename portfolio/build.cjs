@@ -41,8 +41,8 @@ function hero(page, w, heading, lead, service) {
     .replace(/<h1>.*?<[/]h1>\s*<p>.*?<[/]p>/s, '<h1>' + heading + '</h1><p>' + esc(lead) + '</p>')
     .replace(
       /<a class="visual".*?<div class="ctrl">/s,
-      `<a class="visual" data-scene="${w.id}" href="#p/${w.id}" aria-label="Открыть проект ${esc(w.name)}"><img fetchpriority="high" src="/assets/${w.file}" width="1440" height="960" alt="${esc(details[w.id][0])}"></a>
- <div class="caption"><a href="#p/${w.id}" id="featured">${esc(w.name)} <span>${esc(service)}</span></a><div class="ctrl">`,
+      `<a class="visual" data-scene="${w.id}" href="/projects/${w.id}/" aria-label="Открыть проект ${esc(w.name)}"><img fetchpriority="high" src="/assets/${w.file}" width="1440" height="960" alt="${esc(details[w.id][0])}"></a>
+ <div class="caption"><a href="/projects/${w.id}/" id="featured">${esc(w.name)} <span>${esc(service)}</span></a><div class="ctrl">`,
     )
 }
 function pageShell(source, service = -1) {
@@ -85,6 +85,10 @@ function pageShell(source, service = -1) {
     )
 }
 mkdirSync(join(out, 'assets'), { recursive: true })
+require('node:child_process').execFileSync(process.execPath, [
+  join(__dirname, 'generate-audio.cjs'),
+  join(out, 'assets'),
+])
 for (const name of [
   'projects.js',
   'oberton.js',

@@ -88,7 +88,8 @@ let gallery = false,
   selected,
   slide = 0,
   heroIndex = 0,
-  lastFocus
+  lastFocus,
+  closingProject = false
 function menu(open) {
   header.classList.toggle('show', open)
   $('#menu').setAttribute('aria-expanded', open)
@@ -127,12 +128,15 @@ document.addEventListener('keydown', (e) => {
 })
 
 const landing = verticals.findIndex((v) => location.pathname === '/services/' + v[0] + '/')
-const activeProject = () => get(location.pathname.match(/^[/]projects[/]([a-z0-9-]+)[/]$/)?.[1])
+const projectFromPath = (path) => get(path.match(/^\/projects\/([a-z0-9-]+)\/?$/)?.[1])
+const projectFromHash = (hash) => get(hash.match(/^#p\/([a-z0-9-]+)\/?$/)?.[1])
+const activeProject = () => projectFromHash(location.hash) || projectFromPath(location.pathname)
+const directlyOpened = Boolean(projectFromPath(location.pathname))
+const portfolioPath = directlyOpened ? '/' : location.pathname + location.search
 const picks =
   landing < 0
-    ? ['oberton', 'red', 'goods0', 'web0']
+    ? ['red', 'goods0', 'web0', 'khrust']
     : [...new Set([verticals[landing][4], ...collection(landing).map((w) => w.id)])]
-$('.ctrl output').textContent = '01 / 0' + picks.length
 mode = landing
 const projectPath = (w) => '/projects/' + w.id + '/'
 const linkTo = (w) => location.origin + projectPath(w)
@@ -146,21 +150,31 @@ function track(name, data = {}) {
 
 function feature(dir) {
   heroIndex = (heroIndex + dir + picks.length) % picks.length
-  let w = get(picks[heroIndex]),
-    v = $('.visual')
-  v.querySelectorAll('img:not(:last-child)').forEach((el) => el.remove())
-  v.insertAdjacentHTML('beforeend', img(w.file, w.sub))
+  const w = get(picks[heroIndex]),
+    v = $('.visual'),
+    featured = $('#featured')
+  if (v.dataset.scene !== w.id) {
+    v.querySelectorAll('img:not(:last-child)').forEach((el) => el.remove())
+    v.insertAdjacentHTML('beforeend', img(w.file, details[w.id][0]))
+  }
   v.setAttribute('aria-label', 'Открыть проект ' + w.name)
   v.dataset.scene = w.id
-  v.href = $('#featured').href = '#p/' + w.id
-  $('#featured').innerHTML = w.name + ' <span>' + headline(w) + '</span>'
-  $('.ctrl output').textContent = '0' + (heroIndex + 1) + ' / 0' + picks.length
+  v.href = featured.href = projectPath(w)
+  featured.innerHTML = w.name + ' <span>' + headline(w) + '</span>'
+  $('.feature output').textContent = [heroIndex + 1, picks.length]
+    .map((n) => String(n).padStart(2, '0'))
+    .join(' / ')
 }
+feature(0)
 $('#next').onclick = () => feature(1)
 $('#prev').onclick = () => feature(-1)
+$('.feature').addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return
+  e.preventDefault()
+  feature(e.key === 'ArrowRight' ? 1 : -1)
+})
 function swipe(el, cb) {
-  let x,
-    y,
+  let start,
     block = 0
   el.addEventListener(
     'click',
@@ -175,27 +189,44 @@ function swipe(el, cb) {
   el.addEventListener(
     'touchstart',
     (e) => {
+      block = 0
       if (e.touches.length !== 1) {
-        x = null
+        start = null
         return
       }
-      x = e.touches[0].clientX
-      y = e.touches[0].clientY
+      start = e.touches[0]
     },
     { passive: true },
   )
   el.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!start || !e.cancelable) return
+      const touch = e.touches[0]
+      const dx = Math.abs(touch.clientX - start.clientX)
+      const dy = Math.abs(touch.clientY - start.clientY)
+      if (dx > 12 && dx > dy) e.preventDefault()
+    },
+    { passive: false },
+  )
+  el.addEventListener(
     'touchend',
     (e) => {
-      if (x == null) return
-      let dx = e.changedTouches[0].clientX - x
-      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(e.changedTouches[0].clientY - y)) {
+      if (!start) return
+      const end = [...e.changedTouches].find((touch) => touch.identifier === start.identifier)
+      if (!end) return
+      const dx = end.clientX - start.clientX
+      const dy = end.clientY - start.clientY
+      start = null
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) {
+        if (e.cancelable) e.preventDefault()
         block = performance.now() + 400
         cb(dx < 0 ? 1 : -1)
       }
     },
-    { passive: true },
+    { passive: false },
   )
+  el.addEventListener('touchcancel', () => (start = null), { passive: true })
 }
 swipe($('.visual'), feature)
 function card(w) {
@@ -212,8 +243,8 @@ function card(w) {
   return (
     '<a class="card" data-id="' +
     w.id +
-    '" href="#p/' +
-    w.id +
+    '" href="' +
+    projectPath(w) +
     '"><span class="picture ' +
     type +
     '">' +
@@ -257,7 +288,7 @@ function displayRail(list) {
   let rail = $('#rail')
   rail.innerHTML =
     '<div class="space">' +
-    list.map((w) => '<a href="#p/' + w.id + '" class="panel"></a>').join('') +
+    list.map((w) => '<a href="' + projectPath(w) + '" class="panel"></a>').join('') +
     '</div><div class="caption"><a id="current"></a><div class="ctrl"><button aria-label="Назад по галерее">←</button><output></output><button aria-label="Вперёд по галерее">→</button></div></div>'
   const panels = all('.panel')
   function turn(delta) {
@@ -280,7 +311,7 @@ function displayRail(list) {
       el.style.setProperty('--depth', d === 0 ? 1 : 0.8)
     })
     if (moveFocus) panels[cursor].focus({ preventScroll: true })
-    $('#current').href = '#p/' + current.id
+    $('#current').href = projectPath(current)
     $('#current').innerHTML = current.name + ' <span>' + categoryName(current, mode) + '</span>'
     $('#rail output').textContent = cursor + 1 + ' / ' + list.length
   }
@@ -288,7 +319,8 @@ function displayRail(list) {
   swipe($('.space'), turn)
   all('#rail button').forEach((b, i) => (b.onclick = () => turn(i ? 1 : -1)))
   rail.onkeydown = (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !['ArrowRight', 'ArrowLeft'].includes(e.key))
+      return
     e.preventDefault()
     turn(e.key === 'ArrowRight' ? 1 : -1)
   }
@@ -299,8 +331,8 @@ function draw() {
   const n = list.length
   $('.concept').textContent =
     mode === -1
-      ? '21 авторская концепция студии'
-      : services[mode][0] + ' · ' + n + (n === 5 ? ' концепций' : ' концепции')
+      ? n + ' авторская концепция студии'
+      : services[mode][0] + ' · ' + n + (n > 4 ? ' концепций' : n === 1 ? ' концепция' : ' концепции')
   $('#estimate').dataset.ask = mode < 0 ? '' : services[mode][0]
   $('.estimate p').textContent =
     mode < 0
@@ -322,7 +354,6 @@ function draw() {
   if (gallery) {
     $('#more').hidden = true
     grid.innerHTML = ''
-    cursor = 0
     displayRail(list)
     return
   }
@@ -497,7 +528,9 @@ function filmCase(w) {
     '</h3><p>' +
     info[2] +
     '</p>' +
-    (w.id === 'soda' ? '<a class="outline" href="#p/goods0">Смотреть упаковку Volna →</a>' : '')
+    (w.id === 'soda'
+      ? '<a class="outline" href="' + projectPath(get('goods0')) + '">Смотреть упаковку Volna →</a>'
+      : '')
   )
 }
 function runCase() {
@@ -533,7 +566,7 @@ function shops(w) {
  <h3 class="chapter">Как в каталоге</h3><p>В маленькой карточке важнее всего силуэт. Переключите размер, чтобы сравнить обложку в выдаче и на странице товара.</p>
  <div class="size-switch" role="group" aria-label="Размер обложки"><button aria-pressed="true" data-size="small">В выдаче</button><button aria-pressed="false" data-size="large">В карточке</button></div><div class="sample" data-scale="small" aria-hidden="true"></div>`
 }
-const pageTitle = activeProject() ? 'ПОДАЧА — студия дизайна и видео для брендов' : document.title
+const pageTitle = directlyOpened ? 'ПОДАЧА — студия дизайна и видео для брендов' : document.title
 let projectMode = -1
 function following(w, step = 1) {
   const order = collection(projectMode)
@@ -541,7 +574,6 @@ function following(w, step = 1) {
 }
 function renderProject(w) {
   chapterIO.disconnect()
-  if (!w) return
   projectMode = history.state?.category ?? -1
   if (!collection(projectMode).includes(w)) projectMode = -1
   selected = w
@@ -591,12 +623,12 @@ function renderProject(w) {
     w.desc +
     '</p>' +
     html +
-    '<div class="case-contact"><h3>Похожая задача?</h3><p>Пришлите ссылку на свой продукт. Оценим объём работы, сроки и стоимость с опорой на этот пример.</p><div><button id="order" class="pill">Узнать стоимость <b class="arrow"></b></button><button class="share" type="button">Скопировать ссылку</button></div><output role="status" id="shareStatus"></output></div><div class="actions projectFoot"><a id="prior" href="#p/' +
-    following(w, -1).id +
+    '<div class="case-contact"><h3>Похожая задача?</h3><p>Пришлите ссылку на свой продукт. Оценим объём работы, сроки и стоимость с опорой на этот пример.</p><div><button id="order" class="pill">Узнать стоимость <b class="arrow"></b></button><button class="share" type="button">Скопировать ссылку</button></div><output role="status" id="shareStatus"></output></div><div class="actions projectFoot"><a id="prior" href="' +
+    projectPath(following(w, -1)) +
     '"><small>← Предыдущая</small><span>' +
     following(w, -1).name +
-    '</span></a><a id="following" href="#p/' +
-    following(w).id +
+    '</span></a><a id="following" href="' +
+    projectPath(following(w)) +
     '"><small>Следующая →</small><span>' +
     following(w).name +
     '</span></a></div>'
@@ -628,10 +660,12 @@ function renderProject(w) {
   modal.querySelector('.bar').focus({ preventScroll: true })
 }
 function route() {
+  closingProject = false
+  const w = activeProject()
+  if (modal.open && w === selected) return
   if (brief.open) brief.close()
   modal.querySelectorAll('.flight').forEach((el) => el.remove())
-  const w = location.hash ? get(location.hash.split('/')[1]) : activeProject()
-  if (w && (!location.hash || location.hash.startsWith('#p/'))) {
+  if (w) {
     renderProject(w)
     return
   }
@@ -641,20 +675,34 @@ function route() {
     chapterIO.disconnect()
     modal.close()
     article.innerHTML = ''
-    lastFocus?.focus({ preventScroll: true })
+    selected = null
+    const focus = lastFocus?.isConnected ? lastFocus : $('#work')
+    focus.focus({ preventScroll: true })
   }
 }
 function end() {
-  if (history.state?.project && lastFocus?.isConnected) history.back()
-  else {
-    history.replaceState(null, '', activeProject() ? '/#work' : '#work')
-    route()
-    $('#work').scrollIntoView()
-    $('#work').focus({ preventScroll: true })
+  if (closingProject) return
+  const depth = history.state?.portfolioProjectDepth
+  if (depth > 0) {
+    closingProject = true
+    history.go(-depth)
+    return
   }
+  history.replaceState(null, '', portfolioPath + '#work')
+  route()
+  $('#work').scrollIntoView()
+  $('#work').focus({ preventScroll: true })
 }
 modal.addEventListener('keydown', (e) => {
-  if (brief.open || e.target.closest('video') || e.metaKey || e.altKey || e.ctrlKey) return
+  if (
+    brief.open ||
+    e.target.closest('video, audio, input, textarea, select') ||
+    e.metaKey ||
+    e.altKey ||
+    e.ctrlKey ||
+    e.shiftKey
+  )
+    return
   let dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
   if (dir && selected?.c === 2 && e.target.closest('.choices')) {
     e.preventDefault()
@@ -673,16 +721,28 @@ modal.oncancel = (e) => {
   end()
 }
 $('#close').onclick = end
+addEventListener('popstate', route)
 addEventListener('hashchange', route)
-modal.addEventListener('click', (e) => {
-  if (e.target === modal && e.clientX < modal.getBoundingClientRect().left) end()
-})
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && brief.open) {
-    e.preventDefault()
-    brief.close()
+function closeOnBackdrop(dialog, close) {
+  function isBackdrop(e) {
+    if (e.target !== dialog) return false
+    const bounds = dialog.getBoundingClientRect()
+    return (
+      e.clientX < bounds.left ||
+      e.clientX > bounds.right ||
+      e.clientY < bounds.top ||
+      e.clientY > bounds.bottom
+    )
   }
-})
+  let pressedBackdrop = false
+  dialog.addEventListener('pointerdown', (e) => (pressedBackdrop = isBackdrop(e)))
+  dialog.addEventListener('click', (e) => {
+    if (pressedBackdrop && isBackdrop(e)) close()
+    pressedBackdrop = false
+  })
+}
+closeOnBackdrop(modal, end)
+closeOnBackdrop(brief, () => brief.close())
 const playbackObserver = new IntersectionObserver(
   (entries) => {
     for (const entry of entries) {
@@ -808,12 +868,6 @@ async function copyToClipboard(text, status, success) {
     field.select()
   }
 }
-brief.addEventListener('click', (e) => {
-  if (e.target !== brief) return
-  const b = brief.getBoundingClientRect()
-  if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) brief.close()
-})
-
 document.addEventListener('click', (e) => {
   let target = e.target.closest('button,a')
   if (!target) return
@@ -839,9 +893,13 @@ document.addEventListener('click', (e) => {
   }
 
   if ('c' in d || 'filter' in d) {
-    mode = +(d.c ?? d.filter)
-    expanded = false
-    draw()
+    const filter = +(d.c ?? d.filter)
+    if (filter !== mode) {
+      mode = filter
+      expanded = false
+      cursor = 0
+      draw()
+    }
     if ('filter' in d) {
       const filters = $('#filters'),
         active = $('#filters [aria-pressed=true]')
@@ -854,24 +912,37 @@ document.addEventListener('click', (e) => {
     }
   }
   if ('view' in d && target.getAttribute('aria-pressed') !== 'true') demo(selected.id, +d.view)
-  if (target.hash?.startsWith('#p/') && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+  const project =
+    target.tagName === 'A' &&
+    target.origin === location.origin &&
+    (projectFromHash(target.hash) || projectFromPath(target.pathname))
+  if (
+    project &&
+    !target.target &&
+    !target.hasAttribute('download') &&
+    e.button === 0 &&
+    !e.defaultPrevented &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.shiftKey &&
+    !e.altKey
+  ) {
     e.preventDefault()
-    if (!modal.open) {
-      lastFocus = target
-      history.pushState(
-        {
-          project: true,
-          category: target.closest('#grid,#rail') ? mode : target.closest('.feature') ? landing : -1,
-        },
-        '',
-        target.hash,
-      )
-    } else
-      history.replaceState(
-        { ...history.state, category: ['following', 'prior'].includes(target.id) ? projectMode : -1 },
-        '',
-        target.hash,
-      )
+    if (closingProject || project === selected) return
+    if (!modal.open) lastFocus = target
+    const depth = modal.open ? history.state?.portfolioProjectDepth : 0
+    const category = modal.open
+      ? projectMode
+      : target.closest('#grid,#rail')
+        ? mode
+        : target.closest('.feature')
+          ? landing
+          : -1
+    history.pushState(
+      { portfolioProjectDepth: depth == null ? null : depth + 1, category },
+      '',
+      projectPath(project),
+    )
     const source = target.querySelector('img:last-of-type')
     const rect = source?.getBoundingClientRect()
     route()
@@ -927,9 +998,14 @@ document.addEventListener('click', (e) => {
     }
   }
 })
+all('a[href^="#p/"]').forEach((link) => {
+  const project = projectFromHash(link.hash)
+  if (project) link.href = projectPath(project)
+})
 route()
 for (const id of ['gallery', 'tiles'])
   $('#' + id).onclick = () => {
+    if (gallery === (id === 'gallery')) return
     gallery = id === 'gallery'
     $('#gallery').setAttribute('aria-pressed', gallery)
     $('#tiles').setAttribute('aria-pressed', !gallery)
