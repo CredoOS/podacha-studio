@@ -44,22 +44,13 @@ window.SiteShowcase = (() => {
       },
     ],
     render(index) {
-      if (index === 3) {
-        return `<div class="ds-plan"><div class="ds-plan-copy">
-          <small>Панорамный номер</small><h3 tabindex="-1">Спланировать поездку</h3>
-          <p>Ориентировочная стоимость по тарифу прототипа. Номер рассчитан на двух гостей.</p>
-          ${image('web3', 'Панорамный номер с видом на море')}
-        </div><form class="ds-calculator" data-site-calculator>
-          <div class="ds-dates">
-            <label>Заезд<input type="date" name="checkin" required></label>
-            <label>Выезд<input type="date" name="checkout" required></label>
-          </div>
-          <label>Гости<select name="guests"><option value="1">Один гость</option><option value="2" selected>Два гостя</option></select></label>
-          <p class="ds-rate">${rubles.format(12000)} за ночь</p>
-          <button type="submit" class="ds-primary">Рассчитать стоимость</button>
-          <output class="ds-total" role="status">Укажите даты поездки.</output>
-        </form></div>`
-      }
+      if (index === 3)
+        return `<div class="ds-plan">
+        <div class="ds-room">${image('web3', 'Вид из номера на Балтийское море')}
+          <div><small>Панорамный номер</small><h3 tabindex="-1">У моря</h3></div>
+        </div>
+        <div class="ds-stay"></div>
+      </div>`
       const screen = this.screens[index]
       return `<div class="ds-photo">${image(screen.image, screen.alt)}</div>
         <div class="ds-caption"><div><small>${screen.label}</small>
@@ -174,6 +165,7 @@ window.SiteShowcase = (() => {
     root.dataset.mounted = 'true'
     const screen = root.querySelector('.ss-screen')
     const navigation = [...root.querySelectorAll('.ss-nav button')]
+    const setupStay = site === dunes ? stayPicker() : null
     let view = 0
     let material = 0
     let perspective = 0
@@ -192,6 +184,7 @@ window.SiteShowcase = (() => {
         view = next
         updateNavigation()
         screen.innerHTML = site.render(view, site === forma ? material : perspective)
+        if (setupStay && view === 3) setupStay(screen.querySelector('.ds-stay'))
         const heading = screen.querySelector('h3')
         heading.focus({ preventScroll: true })
         const scrollContainer = article.closest('dialog')
@@ -210,28 +203,94 @@ window.SiteShowcase = (() => {
         screen.querySelector(`[data-site-perspective="${perspective}"]`).focus({ preventScroll: true })
       }
     })
+  }
 
-    root.addEventListener('input', (event) => {
-      const form = event.target.closest('[data-site-calculator]')
-      if (form) form.querySelector('output').textContent = 'Рассчитайте стоимость для выбранных дат.'
-    })
-
-    root.addEventListener('submit', (event) => {
-      if (!event.target.matches('[data-site-calculator]')) return
-      event.preventDefault()
-      const form = event.target
-      const { checkin, checkout, guests } = form.elements
-      const output = form.querySelector('output')
-      const nights = Math.round((checkout.valueAsNumber - checkin.valueAsNumber) / 86400000)
-      if (!(nights > 0)) {
-        output.textContent = 'Укажите дату выезда позже даты заезда.'
-        checkout.focus()
-        return
+  function stayPicker() {
+    const now = new Date()
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+    const day = 86400000
+    const fmt = (date, options) => new Date(date).toLocaleDateString('ru-RU', { timeZone: 'UTC', ...options })
+    const short = (date) => fmt(date, { day: 'numeric', month: 'short' }).replace('.', '')
+    const long = (date) => fmt(date, { day: 'numeric', month: 'long', year: 'numeric' })
+    const monthStart = (date, skip = 0) => {
+      const dt = new Date(date)
+      return Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + skip, 1)
+    }
+    let arrival = today + ((5 - new Date(today).getUTCDay() + 7) % 7 || 7) * day
+    let departure = arrival + 2 * day
+    let guests = 2,
+      choosing = '',
+      month = monthStart(arrival)
+    const plural = new Intl.PluralRules('ru')
+    const dateField = (key, title, dt) =>
+      `<button data-period="${key}" aria-label="${title}, ${long(dt)}" aria-expanded="${key === choosing}"><small>${title}</small><span>${short(dt)}</span></button>`
+    function calendar() {
+      if (!choosing) return ''
+      const min = choosing === 'in' ? today : arrival + day
+      const next = monthStart(month, 1)
+      let cells = ''
+      for (let d = month; d < next; d += day) {
+        const date = new Date(d)
+        const offset = d === month ? 'style="grid-column:' + (((date.getUTCDay() + 6) % 7) + 1) + '"' : ''
+        const active = d === arrival || d === departure
+        cells += `<button ${offset} data-day="${d}" aria-label="${long(d)}" class="${active ? 'ds-picked' : d > arrival && d < departure ? 'ds-between' : ''}" ${d < min ? 'disabled' : ''}>${date.getUTCDate()}</button>`
       }
-      const count = new Intl.PluralRules('ru').select(nights)
-      const unit = { one: 'ночь', few: 'ночи', many: 'ночей', other: 'ночей' }[count]
-      output.textContent = `${nights} ${unit}, ${guests.value === '1' ? '1 гость' : '2 гостя'} · ${rubles.format(nights * 12000)}`
-    })
+      return `<div class="ds-calendar" role="group" aria-label="Выберите дату ${choosing === 'in' ? 'заезда' : 'выезда'}">
+        <div class="ds-month"><button data-turn="-1" aria-label="Предыдущий месяц" ${month <= monthStart(min) ? 'disabled' : ''}>‹</button><span aria-live="polite">${fmt(month, { month: 'long', year: 'numeric' }).replace(' г.', '')}</span><button data-turn="1" aria-label="Следующий месяц">›</button></div>
+        <div class="ds-days">${['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((x) => '<span>' + x + '</span>').join('')}${cells}</div></div>`
+    }
+    function draw(root, focus) {
+      const nights = (departure - arrival) / day
+      const unit = { one: 'ночь', few: 'ночи', many: 'ночей' }[plural.select(nights)]
+      root.innerHTML = `<div class="ds-range">${dateField('in', 'Заезд', arrival)}${dateField('out', 'Выезд', departure)}</div>
+       ${calendar()}
+       <div class="ds-people"><span>Гости</span><button data-step="-1" aria-label="Уменьшить число гостей" ${guests === 1 ? 'disabled' : ''}>−</button><span aria-live="polite">${guests}</span><button data-step="1" aria-label="Увеличить число гостей" ${guests === 2 ? 'disabled' : ''}>+</button></div>
+       <output class="ds-total" aria-live="polite"><small>${nights} ${unit} · ${guests === 2 ? '2 гостя' : '1 гость'}</small><strong>${rubles.format(nights * 12000)}</strong></output>
+       <p class="ds-note">${rubles.format(12000)} за номер в сутки · Демо</p>`
+      if (focus) root.querySelector(focus)?.focus({ preventScroll: true })
+    }
+    return (root) => {
+      choosing = ''
+      draw(root)
+      root.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && choosing) {
+          e.preventDefault()
+          e.stopPropagation()
+          const key = choosing
+          choosing = ''
+          draw(root, '[data-period="' + key + '"]')
+        }
+      })
+      root.onclick = (e) => {
+        const btn = e.target.closest('button')
+        if (!btn || btn.disabled) return
+        let focus
+        const d = btn.dataset
+        if (d.period) {
+          choosing = choosing === d.period ? '' : d.period
+          month = monthStart(choosing === 'in' ? arrival : departure)
+          focus = '[data-period="' + d.period + '"]'
+        } else if (d.turn) {
+          month = monthStart(month, +d.turn)
+          focus = '[data-turn="' + d.turn + '"]:not(:disabled), .ds-days button:not(:disabled)'
+        } else if (d.day) {
+          if (choosing === 'in') {
+            arrival = Number(d.day)
+            if (departure <= arrival) departure = arrival + day
+            choosing = 'out'
+            month = monthStart(arrival + day)
+          } else {
+            departure = Number(d.day)
+            choosing = ''
+          }
+          focus = '[data-period="out"]'
+        } else if (d.step) {
+          guests = Math.min(2, Math.max(1, guests + Number(d.step)))
+          focus = '[data-step]:not(:disabled)'
+        }
+        draw(root, focus)
+      }
+    }
   }
 
   return { render, mount }

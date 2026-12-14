@@ -153,14 +153,9 @@ function feature(dir) {
   const w = get(picks[heroIndex]),
     v = $('.visual'),
     featured = $('#featured')
-  const previousSite = v.classList.contains('site-art')
-  v.classList.toggle('site-art', w.c === 2)
-  v.dataset.id = w.id
-  if (w.c === 2) v.innerHTML = preview(w)
-  else if (previousSite) v.innerHTML = img(w.file, details[w.id][0])
-  else if (v.dataset.scene !== w.id) {
-    v.querySelectorAll('img:not(:last-child)').forEach((el) => el.remove())
-    v.insertAdjacentHTML('beforeend', img(w.file, details[w.id][0]))
+  if (v.dataset.scene !== w.id) {
+    v.innerHTML = img(w.file, details[w.id][0])
+    if (motion) v.firstElementChild.animate([{ opacity: 0.6 }, { opacity: 1 }], { duration: 320 })
   }
   v.setAttribute('aria-label', 'Открыть проект ' + w.name)
   v.dataset.scene = w.id
@@ -234,28 +229,8 @@ function swipe(el, cb) {
   el.addEventListener('touchcancel', () => (start = null), { passive: true })
 }
 swipe($('.visual'), feature)
-function preview(w) {
-  const layouts = {
-    web0: ['Отель　 Номер　 Терраса', 'На берегу Балтики', 'Поездка ↗'],
-    web1: ['Коллекция　 Материалы', 'Кресло 01', 'Размеры ↗'],
-    web2: ['Проект　 О бюро', 'Дом вокруг двора', 'Фасад / Двор'],
-  }
-  const [nav, line, action] = layouts[w.id]
-  return (
-    '<span class="mini-page" aria-hidden="true"><span class="mini-nav">' +
-    nav +
-    '<span>' +
-    action +
-    '</span></span><span class="mini-head">' +
-    line +
-    '</span>' +
-    img(w.file, '', true) +
-    '</span>'
-  )
-}
 function card(w) {
-  const type =
-    w.c === 2 ? 'site-art' : w.c === 6 ? 'video ' + w.id : w.c === 3 ? 'deck' : w.old ? 'legacy' : ''
+  const type = w.c === 6 ? 'video ' + w.id : w.c === 3 ? 'deck' : w.old ? 'legacy' : ''
   const tag = { 3: 'PDF / 4 слайда', 6: 'Смотреть / 0:10' }[w.c]
   const desc = details[w.id]
   const shot = w.id === 'oberton' ? Oberton.series() : ''
@@ -267,11 +242,9 @@ function card(w) {
     '"><span class="picture ' +
     type +
     '">' +
-    (w.c === 2
-      ? preview(w)
-      : w.id === 'oberton'
-        ? ''
-        : img(w.id === 'red' ? 'hod0.webp' : type === 'legacy' ? w.id + '.webp' : w.file, desc[0], true)) +
+    (w.id === 'oberton'
+      ? ''
+      : img(w.id === 'red' ? 'hod0.webp' : type === 'legacy' ? w.id + '.webp' : w.file, desc[0], true)) +
     shot +
     (tag ? '<span class="stamp">' + tag + '</span>' : '') +
     '</span><h3>' +
@@ -323,11 +296,7 @@ function displayRail(list) {
       if (d < -list.length / 2) d += list.length
       if (Math.abs(d) <= 1 && !el.firstChild) {
         const work = list[j]
-        if (work.c === 2) {
-          el.dataset.id = work.id
-          el.classList.add('site-art')
-          el.innerHTML = preview(work)
-        } else el.innerHTML = img(work.file, work.name)
+        el.innerHTML = img(work.file, work.name)
       }
       el.tabIndex = d === 0 ? 0 : -1
       el.inert = Math.abs(d) > 1

@@ -145,52 +145,194 @@
 .ds-caption .ds-primary {
   flex: 0 0 auto;
 }
+.ss-dunes .ds-primary {
+  border-radius: 100px;
+  padding-inline: 20px;
+}
 .ds-plan {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
-  gap: clamp(20px, 5cqw, 55px);
+  grid-template-columns: 1.15fr 1fr;
+  align-items: stretch;
+}
+.ds-room {
+  position: relative;
+  min-height: 320px;
+  isolation: isolate;
+  color: #fffaf0;
+  display: flex;
+  align-items: end;
+}
+.ds-room img,
+.ds-room:after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.ds-room:after {
+  content: '';
+  background: linear-gradient(transparent 25%, #241910b8);
+}
+.ds-room > div {
   padding: var(--ss-space);
 }
-.ds-plan-copy img {
-  aspect-ratio: 1.8;
-  margin-top: 20px;
+.ds-room small {
+  margin-bottom: 5px;
 }
-.ds-calculator {
-  display: grid;
-  align-content: start;
-  gap: 14px;
-  padding: 16px;
-  background: #e8e4d7;
-}
-.ds-dates {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.ds-calculator label {
-  display: grid;
-  gap: 6px;
-  font-size: 13px;
-}
-.ds-calculator input,
-.ds-calculator select {
-  min-height: 44px;
+.ds-stay {
   min-width: 0;
-  width: 100%;
-  padding: 6px 8px;
-  background: #f8f3e8;
-  border: 1px solid #7d7e71;
-  border-radius: 0;
-  font-size: 14px;
+  background: linear-gradient(160deg, #faf5ed, #eee4d6);
+  padding: clamp(16px, 4cqw, 42px);
+  align-self: stretch;
+  color: #40281c;
+  display: grid;
+  align-content: center;
 }
-.ds-calculator .ds-rate {
-  margin: 0;
+.ds-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.ds-stay button {
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+.ds-stay button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.ds-stay button:not(:disabled):hover {
+  color: #893a21;
+}
+.ds-range button {
+  text-align: left;
+  position: relative;
+  padding: 0 0 16px;
+}
+.ds-range button + button {
+  padding-left: 12%;
+}
+.ds-range button + button:before {
+  content: '';
+  position: absolute;
+  top: 3%;
+  left: 0;
+  height: 70%;
+  border-left: 1px solid #bbab9b;
+}
+.ds-range button:after {
+  content: '';
+  position: absolute;
+  right: 10%;
+  top: 46%;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.ds-range button[aria-expanded='true']:after {
+  transform: rotate(225deg);
+}
+.ds-range button[aria-expanded='true'] {
+  color: #993d20;
+}
+.ds-range span {
+  font:
+    clamp(25px, 4.4cqw, 44px)/1.1 CG,
+    Georgia,
+    serif;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+.ds-stay small {
+  margin: 0 0 7px;
+  font:
+    500 10px/1.3 Golos,
+    sans-serif;
+  letter-spacing: 0.11em;
+}
+.ds-people,
+.ds-month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #bfb0a1;
+  padding: 13px 0;
+  gap: 14px;
+}
+.ds-people {
+  border-bottom: 1px solid #bfb0a1;
+  font-size: 16px;
+}
+.ds-people span:first-child {
+  margin-right: auto;
+}
+.ds-people button,
+.ds-month button {
+  width: 44px;
+  border-radius: 50%;
+  border: 1px solid #ac9681;
+  font-size: 21px;
 }
 .ds-total {
-  min-height: 3em;
-  font-size: 14px;
+  display: block;
+  padding-top: 22px;
 }
-
+.ds-total strong {
+  font:
+    clamp(38px, 6cqw, 68px)/1.05 CG,
+    Georgia,
+    serif;
+  letter-spacing: -0.06em;
+}
+.ds-stay .ds-note {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #664f40;
+}
+.ds-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: center;
+  text-align: center;
+  padding-bottom: 12px;
+}
+.ds-days span {
+  font-size: 11px;
+  padding: 4px 0;
+  color: #6b5243;
+}
+.ds-days button {
+  font-size: 14px;
+  min-height: 38px;
+  border-radius: 60px;
+}
+.ds-days button.ds-picked,
+.ds-days button.ds-picked:hover {
+  background: #693d2a;
+  color: #fffaf0;
+}
+.ds-between {
+  background: #e2d4c2;
+}
+.ds-month span {
+  text-transform: capitalize;
+  font-size: 15px;
+}
+@container (max-width:610px) {
+  .ds-room {
+    min-height: 0;
+    aspect-ratio: 2.08;
+  }
+  .ds-room img {
+    object-position: center 55%;
+  }
+  .ds-stay {
+    padding: 22px 5.5%;
+  }
+  .ds-range span {
+    font-size: clamp(23px, 8cqw, 34px);
+  }
+}
 /* The workshop puts product photography and specifications side by side. */
 .ss-forma {
   background: #ede5d7;
@@ -415,9 +557,7 @@
   .kn-bureau {
     grid-template-columns: 1fr;
   }
-  .ds-calculator {
-    padding: 12px;
-  }
+
   .fm-product,
   .fm-hero {
     grid-template-columns: 1fr;
@@ -454,9 +594,6 @@
   }
 }
 @container (max-width: 360px) {
-  .ds-dates {
-    grid-template-columns: 1fr;
-  }
   .ss-site .ss-nav {
     column-gap: 10px;
   }
