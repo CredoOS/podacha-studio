@@ -141,11 +141,168 @@ mode = landing
 const projectPath = (w) => '/projects/' + w.id + '/'
 const linkTo = (w) => location.origin + projectPath(w)
 const headline = (w) => (w.id === 'oberton' ? 'Живая афиша и айдентика' : categoryName(w, landing))
+// One count per document for each step, and per placement / card for CTR.
+const campaignTag = new URLSearchParams(location.search).get('utm_source')?.toLowerCase()
+const acquisition = (() => {
+  const known = ['telegram', 'instagram', 'vk', 'mail', 'maps', 'search', 'outdoor']
+  if (campaignTag)
+    return known.includes(campaignTag)
+      ? campaignTag
+      : { tg: 'telegram', ig: 'instagram', email: 'mail', yandex_maps: 'maps' }[campaignTag] || 'other'
+  if (!document.referrer) return 'direct'
+  try {
+    const host = new URL(document.referrer).hostname
+    if (host === location.hostname) return 'direct'
+    for (const [key, domains] of Object.entries({
+      telegram: ['t.me', 'telegram.org'],
+      instagram: ['instagram.com'],
+      vk: ['vk.com', 'vk.ru'],
+      mail: ['mail.ru', 'mail.google.com'],
+      search: ['google.com', 'google.ru', 'ya.ru', 'yandex.ru', 'bing.com'],
+    })) {
+      if (domains.some((domain) => host === domain || host.endsWith('.' + domain))) return key
+    }
+  } catch {}
+  return 'other'
+})()
+const entryPoint = activeProject()?.id || verticals[landing]?.[0] || 'home'
+const deviceSize = innerWidth < 768 ? 'small' : 'large'
+const testing = new URLSearchParams(location.search).get('check') === '1'
+const counted = new Set()
+function counter(
+  action,
+  { service = 'general', project = 'none', channel = 'none', placement = 'page' } = {},
+) {
+  if (location.hostname !== 'podacha-design.onrender.com' || typeof fetch !== 'function') return
+  if (
+    testing
+      ? action !== 'probe'
+      : navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack === '1'
+  )
+    return
+  try {
+    if (localStorage.getItem('podacha-pause') === '1') return
+  } catch {}
+  const key = action + (action.startsWith('cta_') ? placement : action.startsWith('card_') ? project : '')
+  if (counted.has(key)) return
+  counted.add(key)
+  fetch('https://podacha-steps.onrender.com/v1', {
+    method: 'POST',
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    keepalive: true,
+    body: JSON.stringify([action, acquisition, entryPoint, service, project, channel, placement, deviceSize]),
+  }).catch(() => {})
+}
+const placeOf = (node) =>
+  node.id === 'similar'
+    ? 'case_top'
+    : node.id === 'order'
+      ? 'case_end'
+      : node.closest('header')
+        ? 'header'
+        : node.closest('footer')
+          ? 'footer'
+          : node.closest('.hero-links')
+            ? 'hero'
+            : node.closest('#film')
+              ? 'film'
+              : node.closest('#compare')
+                ? 'campaign'
+                : node.closest('#offers')
+                  ? 'service'
+                  : node.closest('#brief')
+                    ? 'brief'
+                    : 'portfolio'
+const ctas = '[data-ask],#order,#similar,a.direct'
+function measureNode(node, kind) {
+  if (node.matches('.card')) {
+    const w = get(node.dataset.id)
+    if (w)
+      counter('card_' + kind, {
+        project: w.id,
+        service: verticals[w.c][0],
+        placement: 'portfolio',
+      })
+  } else if (node.id === 'filters') counter('catalog')
+  else counter('cta_' + kind, { placement: placeOf(node) })
+}
+function setupCounters() {
+  counter(testing ? 'probe' : 'visit')
+  let remaining = 10000,
+    started,
+    timer
+  function visibility() {
+    if (document.hidden) {
+      clearTimeout(timer)
+      if (started) remaining -= performance.now() - started
+      started = 0
+    } else {
+      started = performance.now()
+      timer = setTimeout(() => counter('engaged'), remaining)
+    }
+  }
+  document.addEventListener('visibilitychange', visibility)
+  visibility()
+  if (window.IntersectionObserver) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const item of entries) {
+          if (
+            item.intersectionRatio >= 0.35 &&
+            !document.hidden &&
+            !brief.open &&
+            (!modal.open || modal.contains(item.target))
+          )
+            measureNode(item.target, 'seen')
+        }
+      },
+      { threshold: 0.35 },
+    )
+    function refresh() {
+      observer.disconnect()
+      all(ctas + ',.card,#filters').forEach((node) => observer.observe(node))
+    }
+    refresh()
+    for (const n of [grid, $('#rail'), article]) new MutationObserver(refresh).observe(n, { childList: true })
+    for (const n of [brief, modal]) n.addEventListener('close', refresh)
+    document.addEventListener('visibilitychange', refresh)
+  }
+  document.addEventListener(
+    'click',
+    (e) => {
+      const node = e.target.closest(ctas + ',.card')
+      if (node) {
+        measureNode(node, 'seen')
+        measureNode(node, 'click')
+      }
+      if (e.target.closest('a[href*=".pdf"]')) counter('pdf')
+      if (e.target.closest('[data-copy]')) counter('copy', { ...source, placement: 'brief' })
+    },
+    true,
+  )
+  document.addEventListener(
+    'playing',
+    (e) => {
+      if (e.target.tagName === 'VIDEO') counter('video')
+    },
+    true,
+  )
+  window.addEventListener('error', () => counter('error'))
+}
+
 function track(name, data = {}) {
   const payload = { event: name, ...data }
   // No user identifiers, free text, URLs or draft content.
   window.dataLayer = window.dataLayer || []
   window.dataLayer.push(payload)
+  const action = {
+    portfolio_filter: 'filter',
+    portfolio_project: 'project',
+    estimate_open: 'estimate',
+    contact_click: 'contact',
+  }[name]
+  if (action) counter(action, data)
 }
 
 function feature(dir) {
@@ -155,7 +312,10 @@ function feature(dir) {
     featured = $('#featured')
   if (v.dataset.scene !== w.id) {
     v.innerHTML = img(w.file, details[w.id][0])
-    if (motion) v.firstElementChild.animate([{ opacity: 0.6 }, { opacity: 1 }], { duration: 320 })
+    if (motion)
+      v.firstElementChild.animate([{ opacity: 0.6 }, { opacity: 1 }], {
+        duration: 320,
+      })
   }
   v.setAttribute('aria-label', 'Открыть проект ' + w.name)
   v.dataset.scene = w.id
@@ -334,7 +494,7 @@ function draw() {
   $('#estimate').dataset.ask = mode < 0 ? '' : services[mode][0]
   $('.estimate p').textContent =
     mode < 0
-      ? 'Покажите продукт или пришлите ссылку. Предложим состав работ, оценим стоимость и срок.'
+      ? 'Пришлите ссылку или фото продукта. Подскажем, с чего начать, сколько это стоит и когда будет готово.'
       : verticals[mode][3]
   const directCategory = mode >= 0 ? '/services/' + verticals[mode][0] + '/' : '/'
   let link = $('.selection-link')
@@ -346,7 +506,6 @@ function draw() {
   link.href = directCategory
   link.hidden = mode < 0 || mode === landing
   link.textContent = mode < 0 ? '' : 'Подробнее об услуге'
-  if (mode >= 0) track('portfolio_filter', { service: verticals[mode][0] })
   grid.hidden = gallery
   $('#rail').hidden = !gallery
   if (gallery) {
@@ -799,6 +958,18 @@ function compose(index, project) {
     '.' +
     (project ? ' Понравилась работа «' + project.name + '».' : '') +
     ' Подскажите, пожалуйста, стоимость и сроки.' +
+    (campaignTag && ['telegram', 'instagram', 'vk', 'mail', 'maps', 'search', 'outdoor'].includes(acquisition)
+      ? '\nПОДАЧА · ' +
+        {
+          telegram: 'Telegram',
+          instagram: 'Instagram',
+          vk: 'ВКонтакте',
+          mail: 'Почта',
+          maps: 'Карты',
+          search: 'Поиск',
+          outdoor: 'Наружная реклама',
+        }[acquisition]
+      : '') +
     (project ? '\n' + linkTo(project) : '')
   )
 }
@@ -807,17 +978,30 @@ function tg(index, project) {
 }
 all('a.direct').forEach((node) => (node.href = tg(landing)))
 function ask(s = '', project = null) {
-  const index = s ? services.findIndex((item) => item[0] === s) : landing
-  source = { service: index < 0 ? 'general' : verticals[index][0], project: project?.id || 'none' }
+  const index = s ? services.findIndex((item) => item[0] === s) : landing >= 0 ? landing : mode
+  const picker = $('#need')
+  picker.hidden = !!project || !!s || landing >= 0
+  picker.value = String(index)
+  picker.onchange = () => updateDraft(Number(picker.value), null)
+  updateDraft(index, project)
+  brief.showModal()
+  brief.scrollTop = 0
+  track('estimate_open', source)
+}
+function updateDraft(index, project) {
+  source = {
+    service: index < 0 ? 'general' : verticals[index][0],
+    project: project?.id || 'none',
+  }
   pause()
   $('#task').textContent = project
     ? 'По примеру «' + project.name + '»'
-    : index >= 0
+    : index >= 0 && $('#need').hidden
       ? services[index][0]
       : 'Обсудим проект?'
   $('#hint').textContent =
     index < 0
-      ? 'Пришлите фото или ссылку и пару слов о задаче. В ответ предложим состав работ, назовём стоимость и сроки.'
+      ? 'Опишите задачу в двух словах. Если есть фото или ссылка, приложите их. В ответ назовём стоимость и сроки.'
       : verticals[index][5] + ' Назовём стоимость и сроки.'
   $('#telegram').href = tg(index, project)
   $('#email').href =
@@ -830,9 +1014,7 @@ function ask(s = '', project = null) {
     ? 'Ссылку на работу добавили в черновик. Дополните его и отправьте в приложении.'
     : 'Дополните черновик в приложении и отправьте сообщение.'
   $('#note').textContent = ''
-  brief.showModal()
-  brief.scrollTop = 0
-  track('estimate_open', source)
+  $('#draft').dataset.copy = compose(index, project)
 }
 async function copyToClipboard(text, status, success) {
   try {
@@ -867,7 +1049,11 @@ document.addEventListener('click', (e) => {
       track('contact_click', {
         ...(brief.contains(target)
           ? source
-          : { service: verticals[landing]?.[0] || 'general', project: 'none' }),
+          : {
+              service: verticals[landing >= 0 ? landing : mode]?.[0] || 'general',
+              project: 'none',
+            }),
+        placement: placeOf(target),
         channel: channelName,
       })
   }
@@ -876,6 +1062,8 @@ document.addEventListener('click', (e) => {
     const filter = +(d.c ?? d.filter)
     if (filter !== mode) {
       mode = filter
+      track('portfolio_filter', { service: verticals[mode]?.[0] || 'general' })
+      if (landing < 0) all('a.direct').forEach((node) => (node.href = tg(mode)))
       expanded = false
       cursor = 0
       draw()
@@ -990,3 +1178,26 @@ for (const id of ['gallery', 'tiles'])
     $('#tiles').setAttribute('aria-pressed', !gallery)
     draw()
   }
+
+services.forEach(([name], index) => $('#need').add(new Option(name, index)))
+const privacyButton = $('#privacy')
+try {
+  const privacyLabel = () =>
+    (privacyButton.textContent =
+      localStorage.getItem('podacha-pause') === '1' ? 'Включить статистику' : 'Отключить статистику')
+  privacyLabel()
+  privacyButton.onclick = () => {
+    try {
+      if (localStorage.getItem('podacha-pause') === '1') {
+        localStorage.removeItem('podacha-pause')
+        location.reload()
+      } else localStorage.setItem('podacha-pause', '1')
+      privacyLabel()
+    } catch {
+      privacyButton.textContent = 'Настройки браузера запрещают сохранение'
+    }
+  }
+} catch {
+  privacyButton.hidden = true
+}
+setupCounters()

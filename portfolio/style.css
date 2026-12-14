@@ -3149,3 +3149,40 @@ body:not(.service-page) .hero .ctrl button {
 #work .legacy img {
   transform: none;
 }
+#need {
+  width: 100%;
+  margin: 16px 0 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper, #f6f2eb);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+#need[hidden] {
+  display: none;
+}
+#draft,
+#privacy {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 44px;
+  text-align: left;
+  color: inherit;
+}
+.privacy {
+  grid-column: 1/-1;
+  font-size: 14px;
+  line-height: 1.55;
+  margin-top: 30px;
+  max-width: 65ch;
+}
+@media (max-width: 430px) {
+  header { gap: 6px }
+  header .pill { white-space: nowrap; padding-inline: 10px }
+  header img { width: min(30vw, 118px) }
+}
+@media (max-width: 375px) {
+  header .arrow { display: none }
+}
