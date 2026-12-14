@@ -90,6 +90,8 @@ require('node:child_process').execFileSync(process.execPath, [
   join(out, 'assets'),
 ])
 for (const name of [
+  'sites.js',
+  'sites.css',
   'projects.js',
   'oberton.js',
   'main.js',
@@ -103,6 +105,14 @@ for (const name of [
 for (const w of works) {
   if (!existsSync(join(out, 'assets', w.file))) throw Error('Missing cover for ' + w.name)
 }
+// Reject duplicates, missing projects and unrelated service covers at build time.
+const grouped = verticals.flatMap((v, i) => {
+  const items = collection(i)
+  if (!items.some((w) => w.id === v[4])) throw Error('Wrong service cover: ' + v[0])
+  return items.map((w) => w.id)
+})
+if (grouped.length !== works.length || new Set(grouped).size !== works.length)
+  throw Error('Project category mismatch')
 emit('/', pageShell(html))
 verticals.forEach(([slug, h1, h2, lead, id], i) => {
   const path = '/services/' + slug + '/'

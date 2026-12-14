@@ -153,7 +153,12 @@ function feature(dir) {
   const w = get(picks[heroIndex]),
     v = $('.visual'),
     featured = $('#featured')
-  if (v.dataset.scene !== w.id) {
+  const previousSite = v.classList.contains('site-art')
+  v.classList.toggle('site-art', w.c === 2)
+  v.dataset.id = w.id
+  if (w.c === 2) v.innerHTML = preview(w)
+  else if (previousSite) v.innerHTML = img(w.file, details[w.id][0])
+  else if (v.dataset.scene !== w.id) {
     v.querySelectorAll('img:not(:last-child)').forEach((el) => el.remove())
     v.insertAdjacentHTML('beforeend', img(w.file, details[w.id][0]))
   }
@@ -229,17 +234,31 @@ function swipe(el, cb) {
   el.addEventListener('touchcancel', () => (start = null), { passive: true })
 }
 swipe($('.visual'), feature)
+function preview(w) {
+  const layouts = {
+    web0: ['Отель　 Номер　 Терраса', 'На берегу Балтики', 'Поездка ↗'],
+    web1: ['Коллекция　 Материалы', 'Кресло 01', 'Размеры ↗'],
+    web2: ['Проект　 О бюро', 'Дом вокруг двора', 'Фасад / Двор'],
+  }
+  const [nav, line, action] = layouts[w.id]
+  return (
+    '<span class="mini-page" aria-hidden="true"><span class="mini-nav">' +
+    nav +
+    '<span>' +
+    action +
+    '</span></span><span class="mini-head">' +
+    line +
+    '</span>' +
+    img(w.file, '', true) +
+    '</span>'
+  )
+}
 function card(w) {
-  const type = w.c === 6 ? 'video ' + w.id : w.c === 3 ? 'deck' : w.old ? 'legacy' : ''
-  const tag =
-    w.id === 'oberton' ? 'Живая афиша' : { 2: 'Прототип', 3: 'PDF / 4 слайда', 6: 'Смотреть / 0:10' }[w.c]
+  const type =
+    w.c === 2 ? 'site-art' : w.c === 6 ? 'video ' + w.id : w.c === 3 ? 'deck' : w.old ? 'legacy' : ''
+  const tag = { 3: 'PDF / 4 слайда', 6: 'Смотреть / 0:10' }[w.c]
   const desc = details[w.id]
-  const shot =
-    w.id === 'oberton'
-      ? Oberton.series()
-      : w.c === 2
-        ? '<span class="webPreview" aria-hidden="true">' + demos[w.id][0] + '</span>'
-        : ''
+  const shot = w.id === 'oberton' ? Oberton.series() : ''
   return (
     '<a class="card" data-id="' +
     w.id +
@@ -248,14 +267,17 @@ function card(w) {
     '"><span class="picture ' +
     type +
     '">' +
-    (w.id === 'oberton' ? '' : img(w.file, desc[0], true)) +
+    (w.c === 2
+      ? preview(w)
+      : w.id === 'oberton'
+        ? ''
+        : img(w.id === 'red' ? 'hod0.webp' : type === 'legacy' ? w.id + '.webp' : w.file, desc[0], true)) +
     shot +
     (tag ? '<span class="stamp">' + tag + '</span>' : '') +
     '</span><h3>' +
     w.name +
-    '<span>' +
-    categoryName(w, mode) +
-    '</span></h3><span class="what">' +
+    (mode === -1 ? '<span>' + categoryName(w) + '</span>' : '') +
+    '</h3><span class="what">' +
     desc[1] +
     '</span></a>'
   )
@@ -299,7 +321,14 @@ function displayRail(list) {
       let d = j - cursor
       if (d > list.length / 2) d -= list.length
       if (d < -list.length / 2) d += list.length
-      if (Math.abs(d) <= 1 && !el.firstChild) el.innerHTML = img(list[j].file, list[j].name)
+      if (Math.abs(d) <= 1 && !el.firstChild) {
+        const work = list[j]
+        if (work.c === 2) {
+          el.dataset.id = work.id
+          el.classList.add('site-art')
+          el.innerHTML = preview(work)
+        } else el.innerHTML = img(work.file, work.name)
+      }
       el.tabIndex = d === 0 ? 0 : -1
       el.inert = Math.abs(d) > 1
       el.setAttribute('aria-label', list[j].name + ' — ' + categoryName(list[j], mode))
@@ -366,13 +395,25 @@ function draw() {
 $('#more').onclick = () => {
   expanded = !expanded
   draw()
-  if (!expanded) $('#work').scrollIntoView()
-  else {
+  if (!expanded) {
+    $('#work').focus({ preventScroll: true })
+    $('#work').scrollIntoView()
+  } else {
     const nextCard = all('.card')[6]
     nextCard.focus({ preventScroll: true })
     nextCard.scrollIntoView({ block: 'start' })
   }
 }
+const estimates = [
+  'Число вариантов знака, носителей и объём руководства по стилю.',
+  'Количество форматов упаковки, вкусов и готовность развёрток.',
+  'Количество страниц, сложность интерактивных элементов и интеграции.',
+  'Число слайдов, работа с текстом и сложность графиков.',
+  'Число идей, исходных изображений и адаптаций под площадки.',
+  'Число товаров и слайдов, необходимость ретуши и создания новых изображений.',
+  'Длительность, сложность анимации, озвучка и количество форматов.',
+  'Количество товаров, ракурсов и сцен, сложность материалов.',
+]
 $('#offers').innerHTML = services
   .map(
     ([name, desc], i) =>
@@ -382,6 +423,8 @@ $('#offers').innerHTML = services
       name +
       '</summary><p>' +
       desc +
+      '</p><p class="cost-factors"><b>Что влияет на стоимость</b> ' +
+      estimates[i] +
       '</p><p class="needed"><b>Что прислать для оценки</b> ' +
       verticals[i][5] +
       '</p><div class="actions"><button class="pill" data-ask="' +
@@ -391,60 +434,12 @@ $('#offers').innerHTML = services
       '">Смотреть примеры →</button></div></details>',
   )
   .join('')
-const demos = {
-  web0: [
-    'ДЮНЫ',
-    'Море за окном',
-    ['Отель', 'Номер', 'Терраса'],
-    ['web0', 'web3', 'webd0'],
-    ['Дом на краю дюн', 'Проснуться у моря', 'Вечер на террасе'],
-  ],
-  web1: ['ФОРМА', 'Кресло 01', ['Коллекция', 'Материалы'], ['web1', 'webd1'], ['Кресло 01', 'Орех и букле']],
-  web2: [
-    'КОНТУР / БЮРО',
-    'Квартал',
-    ['Фасад', 'Двор', 'Макет'],
-    ['web2', 'webd2', 'webd3'],
-    ['С улицы', 'Изнутри', 'В масштабе'],
-  ],
-}
 draw()
-function demo(id, n = 0) {
-  let d = demos[id],
-    div = $('.demo')
-  const captions = {
-    web0: ['Балтийское побережье / Отель у воды', 'Панорамный номер для двоих', 'Терраса с видом на море'],
-    web1: ['Коллекция для гостиной / 01', 'Массив ореха / Молочное букле'],
-    web2: ['Жилой квартал / Кирпич', 'Частный двор / Ландшафт', 'Проектная мастерская / Макет'],
-  }
-  if (!div.children.length) {
-    div.innerHTML =
-      '<div class="demoTop"><small>' +
-      d[0] +
-      '</small><small class="counter"></small></div><div class="choices" role="group" aria-label="Разделы прототипа">' +
-      d[2].map((s, i) => '<button data-view="' + i + '">' + s + '</button>').join('') +
-      '</div><div aria-live="polite" class="scene"></div>'
-    swipe(div.querySelector('.scene'), (dir) =>
-      demo(id, (Number(div.dataset.scene) + dir + d[2].length) % d[2].length),
-    )
-  }
-  div.dataset.scene = n
-  div.querySelector('.counter').textContent = '0' + (n + 1) + ' / 0' + d[2].length
-  div.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === n))
-  div.querySelector('.scene').innerHTML =
-    '<h3>' +
-    d[4][n] +
-    '</h3>' +
-    img(d[3][n] + '.webp', d[4][n]) +
-    '<div class="contextLine">' +
-    captions[id][n] +
-    '</div>'
-}
 const transcript = {
   sloy: [
     'Офис, который меняется Модульные перегородки для команд,  которым нужны разные форматы работы. ',
     'Три сценария Встреча за общим столом, работа в  небольшой группе и тихая зона для  одного человека. ',
-    'Один офис, два режима Совместная работа Встреча за перегородкой Схема зонирования. Оранжевым показана подвижная перегородка.',
+    'Один офис, два режима Совместная работа и встреча за перегородкой. Оранжевым показана подвижная перегородка.',
     'Что нужно для планировки 01 План этажа Отметьте окна, колонны, двери и проходы, которые должны остаться свободны. 02 Команда Сколько людей бывает в офисе одновременно? Сколько мест нужно в зале? 03 Режим работы Когда важна тишина? Как часто отделы собираются для совместной работы?',
   ],
   bereg: [
@@ -455,7 +450,7 @@ const transcript = {
   ],
   kvartal: [
     'Дом вокруг двора Архитектурная концепция городского  квартала с камерным внутренним  пространством. ',
-    'Фасад в деталях Кирпичная кладка Оконный профиль Стекло в тени',
+    'Фасад в деталях Кирпичная кладка, оконный профиль и стекло в тени.',
     'Со стороны двора Под кронами деревьев оставили места  для коротких встреч. Дорожки ведут от  входных групп к общей площадке. ',
     'Вопросы к встрече 01 Высота Где понизить этажность, чтобы во двор попадало больше света? 02 Маршруты Как развести пути пешеходов и подъезд машин к входным группам? 03 Двор Где сохранить деревья и разместить тихие места для отдыха?',
   ],
@@ -463,7 +458,18 @@ const transcript = {
 function flip(n) {
   slide = (n + 4) % 4
   $('#sheet').innerHTML = img(selected.id + slide + '.jpg', selected.name + ', слайд ' + (slide + 1))
-  $('#transcript').textContent = transcript[selected.id][slide]
+  const copy = transcript[selected.id][slide].replace(/\s+/g, ' ').trim()
+  const titles = {
+    sloy: ['Офис, который меняется', 'Три сценария', 'Один офис, два режима', 'Что нужно для планировки'],
+    bereg: ['Между дюнами и морем', 'Утро без спешки', 'Время вместе', 'Соберём план выезда'],
+    kvartal: ['Дом вокруг двора', 'Фасад в деталях', 'Со стороны двора', 'Вопросы к встрече'],
+  }
+  const title = titles[selected.id][slide]
+  const body = copy
+    .slice(title.length)
+    .trim()
+    .replace(/ (0[23] )/g, '<br><br>$1')
+  $('#transcript').innerHTML = '<strong>' + title + '</strong>' + body
   $('#page').textContent = slide + 1 + ' / 4'
 }
 function pause() {
@@ -535,13 +541,12 @@ function filmCase(w) {
 }
 function runCase() {
   return (
-    '<div class="poster">' +
-    img('red.webp', 'Беговая коллекция Ход') +
-    '<strong>ХОД<br>Своя скорость.</strong></div><h3 class="chapter">От силуэта к детали</h3><p>Для баннера оставили широкий кадр с прыжком. В вертикальной серии приблизили лицо и ткань, чтобы показать воротник, строчку и фактуру куртки.</p><div class="duet"><figure class="cut">' +
+    img('red.webp', 'Бегунья в красной ветровке в прыжке') +
+    '<div class="duet"><figure class="cut">' +
     img('hod0.webp', 'Портрет в алой ветровке', true) +
-    '<figcaption>01 / Портрет</figcaption></figure><figure class="cut">' +
+    '<figcaption>Портрет</figcaption></figure><figure class="cut">' +
     img('hod1.webp', 'Молния и строчка на рукаве', true) +
-    '<figcaption>02 / Материал</figcaption></figure></div>'
+    '<figcaption>Фактура ткани</figcaption></figure></div>'
   )
 }
 function volna() {
@@ -549,8 +554,7 @@ function volna() {
     img('goods0.webp', 'Упаковка лимонада') +
     '<div class="flavours"><span>01 / Апельсин</span><span>02 / Лимон</span></div><h3 class="chapter">От полки к экрану</h3><p>Сначала показываем линейку вместе. Для афиши оставляем один вкус, добавляем брызги и сохраняем крупное вертикальное название.</p><div class="cut">' +
     img('goodsd0.webp', 'Красный апельсин', true) +
-    '</div><h3 class="chapter">Десять секунд лета</h3>' +
-    film('soda', 'Volna — Лето внутри')
+    '</div><a class="related" href="/projects/soda/">Смотреть ролик этой серии →</a>'
   )
 }
 function shops(w) {
@@ -571,6 +575,15 @@ let projectMode = -1
 function following(w, step = 1) {
   const order = collection(projectMode)
   return order[(order.indexOf(w) + order.length + step) % order.length]
+}
+function related(id) {
+  const pair = {
+    web0: ['bereg', 'Презентация этого отеля для команд'],
+    bereg: ['web0', 'Сайт отеля с расчётом поездки'],
+    web2: ['kvartal', 'Презентация этого квартала'],
+    kvartal: ['web2', 'Этот квартал на сайте бюро'],
+  }[id]
+  return pair ? '<a class="related" href="' + projectPath(get(pair[0])) + '">' + pair[1] + ' →</a>' : ''
 }
 function renderProject(w) {
   chapterIO.disconnect()
@@ -596,7 +609,7 @@ function renderProject(w) {
       w.id +
       '.pdf">Скачать PDF</a></div><details class="reading"><summary>Текст слайда</summary><p id="transcript" aria-live="polite"></p></details>'
   else if (w.c === 6) html = filmCase(w)
-  else if (w.c === 2) html = '<div class="demo ' + w.id + '"></div>'
+  else if (w.c === 2) html = SiteShowcase.render(w.id)
   else if (['goods2', 'goods3'].includes(w.id)) html = shops(w)
   else if (w.id === 'red') html = runCase()
   else if (w.id === 'goods0') html = volna()
@@ -604,11 +617,11 @@ function renderProject(w) {
     html =
       '<div class="board">' +
       img(w.id + '.webp', w.old.alt) +
-      '</div><div class="close-study"><p>' +
-      w.old.caption.replace(' / ', ' · ') +
-      '</p><div class="detail">' +
+      '</div><details class="enlarge"><summary>Рассмотреть крупнее · ' +
+      w.old.caption.split(' / ')[0].toLowerCase() +
+      '</summary><div class="detail">' +
       img(w.extra + '.webp', w.old.detailAlt, true) +
-      '</div></div>'
+      '</div></details>'
   else
     html =
       img(w.file, w.sub) +
@@ -618,12 +631,15 @@ function renderProject(w) {
     '<small class="dot">Концепция / ' +
     categoryName(w, projectMode) +
     '</small><h2>' +
-    w.name +
+    ({ web0: 'Сайт отеля', web1: 'Каталог мебели', web2: 'Портфолио бюро' }[w.id] || w.name) +
     '</h2><p class="lead">' +
     w.desc +
     '</p>' +
     html +
-    '<div class="case-contact"><h3>Похожая задача?</h3><p>Пришлите ссылку на свой продукт. Оценим объём работы, сроки и стоимость с опорой на этот пример.</p><div><button id="order" class="pill">Узнать стоимость <b class="arrow"></b></button><button class="share" type="button">Скопировать ссылку</button></div><output role="status" id="shareStatus"></output></div><div class="actions projectFoot"><a id="prior" href="' +
+    related(w.id) +
+    '<div class="case-contact"><h3>Похожая задача?</h3><p>' +
+    verticals[w.c][5] +
+    '</p><div><button id="order" class="pill">Узнать стоимость <b class="arrow"></b></button><button class="share" type="button">Скопировать ссылку</button></div><output role="status" id="shareStatus"></output></div><div class="actions projectFoot"><a id="prior" href="' +
     projectPath(following(w, -1)) +
     '"><small>← Предыдущая</small><span>' +
     following(w, -1).name +
@@ -632,6 +648,7 @@ function renderProject(w) {
     '"><small>Следующая →</small><span>' +
     following(w).name +
     '</span></a></div>'
+  if (collection(projectMode).length === 2) $('#prior').remove()
   if (w.id === 'oberton') Oberton.mount(article)
   if ($('.retail')) {
     const sample = $('.sample')
@@ -647,12 +664,13 @@ function renderProject(w) {
   $('.share').onclick = () => copyToClipboard(linkTo(w), $('#shareStatus'), 'Ссылка скопирована')
   track('portfolio_project', { project: w.id, service: verticals[w.c][0] })
   if (w.c === 3) {
+    $('.reading').open = matchMedia('(max-width: 700px)').matches
     flip(0)
     $('#left').onclick = () => flip(slide - 1)
     $('#right').onclick = () => flip(slide + 1)
     swipe($('#sheet'), (n) => flip(slide + n))
   }
-  if (w.c === 2) demo(w.id)
+  if (w.c === 2) SiteShowcase.mount(article, w.id)
   $('#order').onclick = $('#similar').onclick = () => ask(categoryName(w, projectMode), w)
   if (!modal.open) modal.showModal()
   if (motion) article.querySelectorAll('.cut,.chapter').forEach((el) => chapterIO.observe(el))
@@ -704,13 +722,6 @@ modal.addEventListener('keydown', (e) => {
   )
     return
   let dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
-  if (dir && selected?.c === 2 && e.target.closest('.choices')) {
-    e.preventDefault()
-    const buttons = all('.choices button'),
-      n = (buttons.indexOf(e.target) + dir + buttons.length) % buttons.length
-    buttons[n].focus()
-    buttons[n].click()
-  }
   if (dir && selected?.c === 3) {
     e.preventDefault()
     flip(slide + dir)
@@ -911,7 +922,6 @@ document.addEventListener('click', (e) => {
       $('#work').scrollIntoView()
     }
   }
-  if ('view' in d && target.getAttribute('aria-pressed') !== 'true') demo(selected.id, +d.view)
   const project =
     target.tagName === 'A' &&
     target.origin === location.origin &&
@@ -946,7 +956,7 @@ document.addEventListener('click', (e) => {
     const source = target.querySelector('img:last-of-type')
     const rect = source?.getBoundingClientRect()
     route()
-    const endImage = article.querySelector(':scope > img,.poster img,.demo img,#sheet img')
+    const endImage = article.querySelector(':scope > img,.ss-screen img,#sheet img')
     if (
       motion &&
       source &&
