@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VELOCE — Студия детейлинга</title><meta name="description" content="Оклейка полиуретановой плёнкой, полировка и керамика. Выберите зоны кузова и узнайте предварительную стоимость работ.">
+<meta name="theme-color" content="#070708"><meta name="robots" content="noindex"><meta property="og:image" content="hero.webp">
+<link rel="icon" href="v.svg"><link rel="preload" href="hero.webp" as="image" media="(min-aspect-ratio: 1/1)"><link rel="preload" href="j400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="studio.css"><script defer src="price.js"></script><script defer src="studio.js"></script></head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
+<linearGradient id="titanium" x1="0" x2="0.07" y1="0" y2="1"><stop stop-color="#fff"/><stop offset=".46" stop-color="#eceef0"/><stop offset=".72" stop-color="#a4a8ae"/><stop offset="1" stop-color="#e6e9eb"/></linearGradient>
+<symbol id="word" viewBox="0 0 980 104"><g transform="translate(24 2) skewX(-13)" fill="url(#titanium)" fill-rule="evenodd">
+<path d="M0 0H43L84 71L126 0H168L103 100H65Z"/>
+<path id="e" d="M176 0H316L310 23H176ZM176 38H301L296 60H212V77H316L310 100H176Z"/>
+<path d="M333 0H370V75H465L458 100H333Z"/>
+<path d="M513 0H597Q636 0 636 36V64Q636 100 597 100H513Q474 100 474 64V36Q474 0 513 0ZM528 25Q511 25 511 40V60Q511 75 528 75H582Q599 75 599 60V40Q599 25 582 25Z"/>
+<path d="M798 0L792 25H704Q688 25 688 41V59Q688 75 704 75H798L792 100H691Q651 100 651 64V36Q651 0 691 0Z"/>
+<use href="#e" x="638"/></g></symbol>
+<symbol id="mark" viewBox="0 0 64 38"><path fill="currentColor" d="M1 2H15L25 25 46 2H63L30 37H18Z"/><path fill="#ff803b" d="M21 2H39L26 16Z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12H21M13 4L21 12L13 20" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+</defs></svg>
+<main>
+<section id="start">
+<div class="vehicle"><picture><source media="(max-aspect-ratio: 1/1)" srcset="phone.webp"><img src="hero.webp" fetchpriority="high" alt="Серебристое спортивное купе в тёмной студии"></picture><div class="scan"></div></div>
+<header><a class="brand" href="#start" aria-label="VELOCE"><svg><use href="#mark"/></svg></a>
+<nav id="nav"><a href="#craft">Услуги</a><a href="#finish">До и после</a><a href="#protect">Стоимость</a></nav>
+<button class="book link">Записаться <svg><use href="#arrow"/></svg></button>
+<button id="menu" aria-label="Меню" aria-expanded="false" aria-controls="nav"><i></i><i></i></button></header>
+<h1><svg role="img" aria-label="VELOCE"><use href="#word"/></svg><span>Студия детейлинга</span></h1>
+<div class="base">
+<button id="light" aria-pressed="true" aria-label="Свет в студии"><span><svg viewBox="0 0 28 28"><path d="M5 10 14 5Q24 14 14 23L5 18ZM3 12V16M20 6 24 3M22 14H27M20 22 24 25" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></span><b>Свет в студии</b></button>
+<a class="explore" href="#craft" aria-label="Смотреть услуги"><svg><use href="#arrow"/></svg></a>
+<a class="cta" href="#protect"><span>Выбрать защиту</span><svg><use href="#arrow"/></svg></a></div>
+</section>
+<section id="craft" aria-label="Работа мастеров">
+<div class="stage">
+<div class="stills"><img src="film.webp" alt="Мастер разглаживает защитную плёнку ракелем" loading="lazy"><img src="polish.webp" alt="Работа полировальной машинкой по лаку" loading="lazy"><img src="ceramic.webp" alt="Нанесение состава на аппликатор" loading="lazy"></div>
+<div class="chapters"><button>Оклейка</button><button>Полировка</button><button>Керамика</button></div>
+<div class="copy"><div class="micro" id="step"></div><h2></h2><p></p><a class="link" id="pick" href="#protect">Выбрать услугу <svg><use href="#arrow"/></svg></a></div>
+<a class="skip" href="#finish">Дальше ↓</a></div></section>
+<section id="finish">
+<div class="head"><h2>Под светом<br>лампы</h2><p>Мелкие царапины особенно заметны вдоль яркого блика. Сдвиньте границу и сравните лак до и после полировки.</p></div>
+<div class="compare">
+<img src="after.webp" alt="Отражение лампы после полировки" loading="lazy">
+<img src="before.webp" alt="Риски в лаке до полировки" loading="lazy" class="raw">
+<span>До</span><span>После</span>
+<div class="split"><i>‹&nbsp; ›</i></div><input id="range" type="range" min="0" max="100" value="48" aria-label="Сравнить до и после полировки"></div>
+<small>Визуализация эффекта полировки</small>
+</section>
+<section id="protect">
+<div class="head"><h2>Что защитим?</h2><p>Нажмите на деталь автомобиля или выберите её в списке. Стоимость изменится сразу.</p></div>
+<div class="config">
+<div class="visual"><div class="car"><img src="over.webp" loading="lazy" alt="Автомобиль сверху"><svg id="map" viewBox="0 0 500 750" aria-label="Зоны оклейки"></svg></div>
+<div class="live"><span id="last">Выбранные услуги</span><strong id="subtotal"></strong></div></div><div class="build"><label for="kind" class="micro">Класс автомобиля</label><select id="kind"><option>Купе / седан</option><option>Кроссовер</option><option>Внедорожник</option></select>
+<div class="row"><h3>Защитная плёнка</h3><button id="all">Весь кузов</button></div>
+<div id="zones"></div>
+<h3>Уход за кузовом</h3><div id="care"></div>
+<div class="total"><small>Предварительно</small><strong id="sum" aria-live="polite"></strong></div>
+<button class="book cta"><span>Подготовить заявку</span><svg><use href="#arrow"/></svg></button>
+<p class="fine">Демонстрационные цены. Точная стоимость зависит от модели автомобиля и состояния лака.</p></div>
+</div></section>
+<section id="end"><img src="exit.webp" alt="Серебристое купе выезжает из студии" loading="lazy"><div><h2>Время<br>заехать</h2><button class="book cta"><span>Записаться</span><svg><use href="#arrow"/></svg></button></div></section>
+</main>
+<footer><a href="#start" aria-label="VELOCE"><svg><use href="#word"/></svg></a><span>Демо студии детейлинга</span><a href="#start">Наверх ↑</a></footer>
+<dialog id="order" aria-labelledby="orderTitle"><div class="sheet">
+<button class="close" aria-label="Закрыть">×</button><div class="micro">Veloce / Детейлинг</div>
+<h2 id="orderTitle">Запрос на запись</h2>
+<p id="selection"></p><a id="change" href="#protect">Изменить услуги</a>
+<label>Марка и модель<input id="carname" placeholder="Например, Porsche 911" maxlength="70"></label>
+<label>Когда удобно<input id="when" placeholder="Например, в субботу после 12" maxlength="80"></label>
+<p class="fine" id="info">В демоверсии можно скопировать запрос и передать его мастеру. Дату подтвердит студия.</p>
+<div class="buttons"><button class="cta" id="copy"><span>Скопировать запрос</span><svg><use href="#arrow"/></svg></button><button id="send" hidden>Поделиться</button></div><div role="status" id="notice"></div></div></dialog>
+</body></html>
