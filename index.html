@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRAN — Архитектурное остекление</title>
+<meta name="description" content="Панорамные фасады, раздвижные порталы и стеклянные кровли. Изучите устройство профиля и подготовьте схему остекления по своим размерам.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#f6f7f8">
+<link rel="icon" href="mark.svg"><meta property="og:image" content="villa.webp">
+<link rel="preload" as="image" href="profile.webp"><link rel="preload" as="font" type="font/woff2" crossorigin href="plex700.woff2">
+<link rel="stylesheet" href="gran.css"><script defer src="gran.js"></script></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 212 44">
+<path fill="currentColor" d="M0 11 20 1v31L0 43zM24 11 44 1v31L24 43z"/>
+<path fill="currentColor" fill-rule="evenodd" d="M90 15H79C76 8 64 10 64 22S78 36 80 28H72V20H91V40H84L83 36C73 46 53 41 53 22S77 -1 86 8Q89 11 90 15ZM96 4H115Q129 4 129 16Q129 23 122 26L131 40H119L111 28H106V40H96ZM106 13V20H114Q119 20 119 16.5T114 13ZM131 40 145 4H157L171 40H160L158 34H144L142 40ZM147 26H155L151 14ZM173 40V4H184L201 25V4H211V40H201L183 19V40Z"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M2 12H21M12 3L21 12L12 21" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+</defs></svg>
+<main>
+<section id="top">
+<header class="wrap"><a class="brand" href="#top" aria-label="GRAN — на главную"><svg><use href="#logo"/></svg></a>
+<nav id="links"><a href="#parts">Конструкция</a><a href="#systems">Системы</a><a href="#questions">Вопросы</a></nav>
+<a class="headlink" href="#draft">Расчёт остекления <svg><use href="#arr"/></svg></a>
+<button id="menu" aria-label="Меню" aria-controls="links" aria-expanded="false"><i></i><i></i></button></header>
+<div class="hero wrap">
+<div class="product"><img src="profile.webp" alt="Срез алюминиевой рамы со стеклопакетом" fetchpriority="high">
+<div class="measure" aria-hidden="true"><span>А</span><i></i><span>А</span></div>
+</div>
+<div class="intro">
+<div class="tag">Инженерное бюро</div>
+<h1>Архитектурное<br>остекление</h1>
+<p>Проектируем и монтируем фасады, раздвижные порталы и стеклянные кровли для частных домов.</p>
+<a class="action" href="#draft"><span>Рассчитать площадь</span><svg><use href="#arr"/></svg></a>
+</div>
+<div class="footline"><a href="#parts" class="inspect"><svg><use href="#arr"/></svg>Разобрать профиль</a><div class="ruler"></div><span class="code">Разрез А–А</span></div>
+</div></section>
+<section id="parts" aria-label="Устройство конструкции"><div class="pin wrap">
+<div class="band"><div class="tag">Устройство системы</div><span class="code" id="counter">01 / 04</span></div>
+<div class="assembly"><div class="model"><svg viewBox="0 -52 740 708" id="scheme" aria-label="Объёмная схема разборки окна" role="img"></svg></div>
+<div class="legend"><h2>Состав узла</h2><div id="layers"></div></div></div>
+<div class="band below"><span>Условная схема</span><div class="progress"><i></i></div><a href="#systems">К системам ↓</a></div>
+</div></section>
+<section id="systems">
+<div id="gallery"><img src="villa.webp" alt="Панорамное остекление угла дома" loading="lazy" class="on"><img src="slide.webp" alt="Раздвижной выход на террасу" loading="lazy"><img src="roof.webp" alt="Остекление зимнего сада" loading="lazy"></div>
+<div class="wrap show">
+<div class="band"><div class="tag">Системы остекления</div><span class="code" id="number"></span></div>
+<div class="caption" aria-live="polite"><h2></h2><p></p><a class="action" href="#draft" id="use"><span>Построить схему</span><svg><use href="#arr"/></svg></a></div>
+<div class="switch"><button>Фасады</button><button>Порталы</button><button>Кровли</button><i></i></div>
+</div></section>
+<section id="draft" class="wrap">
+<div class="tag">Эскиз для запроса цены</div><h2>Размеры проёма</h2>
+<div class="drawing">
+<form id="inputs"><label for="system">Тип конструкции</label><select id="system"><option>Панорамный фасад</option><option>Раздвижной портал</option><option>Стеклянная кровля</option></select>
+<div class="pair"><label>Ширина, мм<input id="width" type="number" step="1" min="500" max="20000" required value="4800" inputmode="numeric"></label><label><span id="vertical">Высота, мм</span><input id="height" type="number" step="1" min="500" max="10000" required value="2700" inputmode="numeric"></label></div>
+<div class="count"><span>Секций</span><button type="button" aria-label="Убрать секцию">−</button><output id="quantity">4</output><button type="button" aria-label="Добавить секцию">+</button></div>
+<p class="notice" role="status"></p>
+</form>
+<div class="board"><svg id="plan" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 420" role="img" aria-label="Эскиз по размерам проёма"></svg></div>
+</div>
+<div class="result"><div><small>Площадь по габаритам</small><strong id="area"></strong></div><p>Для точной сметы инженеру понадобятся замер, состав стеклопакета и условия монтажа.</p>
+<div class="exports"><button class="action" id="download"><span>Скачать чертёж</span><svg><use href="#arr"/></svg></button><div class="tools"><button id="print">Печать / PDF</button><button id="share">Ссылка на эскиз</button></div><div id="feedback" role="status"></div></div></div>
+</section>
+<section class="wrap" id="questions"><div class="tag">Перед замером</div><div class="answers"><h2>Вопросы</h2><div>
+<details><summary>Когда подключать инженера?</summary><p>Лучше до заливки перекрытий и устройства пола. Тогда можно заранее предусмотреть опоры фасада, место под направляющие и отвод воды у выхода на террасу.</p></details>
+<details><summary>Можно ли сделать порог вровень с полом?</summary><p>Это зависит от конструкции перекрытия и отметки террасы. На разрезе проверим, поместятся ли направляющая, гидроизоляция и дренаж.</p></details>
+<details><summary>Из чего складывается стоимость?</summary><p>На цену влияют размеры и вес стёкол, число открывающихся секций, отделка профиля и способ подъёма на объект. Поэтому у двух фасадов одинаковой площади сметы могут отличаться.</p></details>
+<details><summary>Что подготовить для расчёта?</summary><p>Сохраните <a href="#draft">эскиз проёма</a>, приложите фотографии с улицы и из помещения. Если есть проект дома, добавьте план и разрез с отметками чистого пола.</p></details>
+</div></div></section>
+</main><footer class="wrap"><a href="#top" class="brand" aria-label="GRAN"><svg><use href="#logo"/></svg></a><span>Демонстрационная версия бюро</span><a href="#top">Наверх ↑</a></footer>
+</body></html>
