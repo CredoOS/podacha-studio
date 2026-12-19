@@ -47,3 +47,8 @@ function scrollScene(){
 addEventListener('scroll',scrollScene,{passive:true});addEventListener('resize',scrollScene);reduced.onchange=scrollScene;scrollScene();
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){appear(e.target);observer.unobserve(e.target)}}),{threshold:.12});
 all('.feature,.detailcopy,.steps,footer h2').forEach(el=>observer.observe(el));
+for(const control of all('.tabs button,.next,.prev')){
+ control.addEventListener('click',()=>{
+  if(!reduced.matches)$('.tabs i').animate([{scale:'1 1'},{scale:'1.22 .86',offset:.28},{scale:'.96 1.04',offset:.72},{scale:'1 1'}],{duration:570,easing:'ease-in-out'});
+ })
+}
