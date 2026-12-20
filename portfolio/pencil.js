@@ -7,7 +7,7 @@
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   svg.setAttribute('aria-hidden', 'true')
   svg.id = 'studio-pencil'
-  svg.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:hidden'
+  svg.style.cssText = 'position:fixed;left:0;top:0;width:184px;height:24px;pointer-events:none;z-index:4;overflow:visible;transform-origin:0 12px;will-change:transform;visibility:hidden'
   svg.innerHTML = `
     <style>@media print {#studio-pencil{display:none}}</style>
     <defs>
@@ -24,14 +24,8 @@
         <stop stop-color="#674930"/><stop offset=".3" stop-color="#fff5c9"/>
         <stop offset=".52" stop-color="#edc47c"/><stop offset="1" stop-color="#654126"/>
       </linearGradient>
-      <clipPath id="paper-edge"><rect width="100%" /></clipPath>
     </defs>
-    <g fill="none" stroke="#d62e22" stroke-linecap="round" stroke-linejoin="round">
-      <path id="lead-start"/><path id="lead-return"/>
-      <path id="lead-margin" clip-path="url(#paper-edge)" opacity=".72"/>
-      <path id="lead-contact"/>
-    </g>
-    <g id="pen-body" style="filter:drop-shadow(3px 5px 3px #37110038)">
+    <g id="pen-body" transform="translate(0 12)">
       <path d="M0 0L32 -7H39V7H32Z" fill="url(#cedar)"/>
       <path d="M0 0L9 -2Q7 0 9 2Z" fill="#aa170c"/>
       <path d="M32 -7H170Q176 -7 176 0T170 7H32Q25 4 31 3Q22 0 31 -3Q25 -4 32 -7" fill="url(#lacquer)"/>
@@ -39,101 +33,112 @@
       <path d="M34 -4H153" stroke="#ffb38f" stroke-width=".6"/>
       <text x="99" y="1.7" fill="#fff1ba" style="font:600 5px Arial,sans-serif;letter-spacing:2px">ПОДАЧА</text>
     </g>`
-  document.body.append(svg)
-  const [start, back, rail, ring] = svg.querySelectorAll('g:first-of-type > path')
-  const pen = svg.querySelector('#pen-body')
-  const clip = svg.querySelector('rect')
-  const clamp = n => Math.min(1, Math.max(0, n))
+  const nib = document.createElement('div')
+  nib.style.cssText='position:fixed;left:0;top:0;width:186px;height:24px;pointer-events:none;z-index:4;transform-origin:0 12px;will-change:transform;contain:strict;visibility:hidden'
+  nib.setAttribute('aria-hidden','true')
+  svg.style.cssText='display:block;width:100%;height:100%'
+  // The illustration never changes. Isolate SVG layout from the moving layer.
+  svg.setAttribute('width','186')
+  svg.setAttribute('height','24')
+  const graphic=new Image(186,24)
+  graphic.alt=''
+  graphic.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg))
+  nib.id='pencil-tip'
+  nib.append(graphic)
+  document.body.append(nib)
+  const ink = document.createElement('div')
+  ink.id = 'studio-ink'
+  ink.setAttribute('aria-hidden','true')
+  ink.innerHTML = `
+    <svg class="stroke" height="32"><path pathLength="1"/><path pathLength="1"/></svg>
+    <div class="thread"></div>
+    <svg class="circle" height="120"><path pathLength="1"/></svg>`
+  ink.style.visibility='hidden'
+  document.body.append(ink)
+  const [start,back,ring]=ink.querySelectorAll('path')
+  const rail=ink.querySelector('.thread')
+  const clamp = n => Math.min(1,Math.max(0,n))
   const ease = n => n*n*(3-2*n)
   const box = el => {
-    const r = el.getBoundingClientRect()
-    return {x:r.left, y:r.top + scrollY, w:r.width, h:r.height}
+    const r=el.getBoundingClientRect()
+    return {x:r.left,y:r.top+scrollY,w:r.width,h:r.height}
   }
-  function setPath(path,d,width) {
-    path.setAttribute('d', d)
-    path.setAttribute('stroke-width', width)
-    path.len = path.getTotalLength()
-    path.setAttribute('stroke-dasharray', path.len + ' ' + (path.len + 2))
+  let frame=0,dirty=true,tick=0,begin=0,geometry,previous=-1
+  function path(el,d,width){
+    el.setAttribute('d',d)
+    el.setAttribute('stroke-width',width)
   }
-  function trace(path, t) {
-    path.style.visibility = t ? 'visible' : 'hidden'
-    path.style.strokeDashoffset = path.len * (1-t)
-    return path.getPointAtLength(path.len*t)
-  }
-  let y, end, size, gutter, first, last, stops, frame, dirty = true
-  const birth = performance.now()
-  function measure() {
-    const range = document.createRange()
+  function measure(){
+    const range=document.createRange()
     range.selectNodeContents(title)
-    const a = box(range), c = box(contact), p = box(document.querySelector('.copy p'))
-    const x = a.x, w = Math.min(a.w, document.querySelector('.copy').clientWidth)
-    size = Math.min(1.16, Math.max(.52,w/377))
-    gutter = Math.max(7,x*.46)
-    y = Math.min(p.y-10, a.y+a.h+3)
-    const r = x+w*.98, lift = Math.min(12, w*.024)
-    setPath(start, `M${x+2} ${y} Q${x+w*.43} ${y-lift*1.6} ${r} ${y-lift*.45}`, 2.6*size)
-    setPath(back, `M${r} ${y-lift*.45} C${r+w*.11} ${y+2} ${gutter} ${y-4} ${gutter} ${y+15}`, 1.8*size)
-    end = c.y+c.h/2
-    const l = c.x-Math.min(11,c.x*.42), right=c.x+c.w+11, h=c.h/2+9
-    const corner = 39
-    setPath(ring, `M${gutter} ${end}
-      C${gutter} ${end+h+3} ${l+corner} ${end+h} ${l+75} ${end+h}
-      C${right-72} ${end+h} ${right+3} ${end+h+4} ${right} ${end-1}
-      C${right-2} ${end-h-6} ${right-62} ${end-h-3} ${l+83} ${end-h}
-      Q${l-4} ${end-h+1} ${l} ${end+3} Q${l+1} ${end+h*.79} ${l+28} ${end+h*.94}`, 2*size+.55)
-    stops = [...document.querySelectorAll('main section h2,footer h2')].map(box)
-      .filter(b=>b.h && b.y>y+60 && b.y<end-60).map(b=>b.y+b.h*.5)
-    let d = `M${gutter} ${y+15}`, prev=y+15
-    const k = gutter*.52
-    for (const pos of [...stops,end]) {
-      const gap=pos-prev
-      d+=` C${gutter-k} ${prev+gap*.28} ${gutter+k} ${prev+gap*.7} ${gutter} ${pos}`
-      prev=pos
-    }
-    setPath(rail,d,innerWidth<600?1.15:1.55)
-    rail.removeAttribute('stroke-dasharray')
-    const max = Math.max(1,document.documentElement.scrollHeight-innerHeight)
-    first = Math.min(innerHeight*.23,y*.49)
-    last = Math.max(first+1,Math.min(max-95,end-innerHeight*.55))
+    const a=box(range),c=box(contact),p=box(document.querySelector('.copy p'))
+    const x=a.x,w=Math.min(a.w,document.querySelector('.copy').clientWidth)
+    const size=Math.min(1.16,Math.max(.52,w/377)),gutter=Math.max(7,x*.46)
+    const y=Math.min(p.y-10,a.y+a.h+3),r=x+w*.98,lift=Math.min(12,w*.024)
+    const end=c.y+c.h/2,l=c.x-Math.min(11,c.x*.42),right=c.x+c.w+11,h=c.h/2+9
+    const max=Math.max(1,document.documentElement.scrollHeight-innerHeight)
+    const first=Math.min(innerHeight*.23,y*.49),last=Math.max(first+1,Math.min(max-95,end-innerHeight*.55))
+    geometry={x,w,size,gutter,y,r,lift,end,first,last,span:Math.min(190,Math.max(1,max-last))}
+    start.parentNode.style.top=(y-16)+'px'
+    path(start,`M${x+2} 16 Q${x+w*.43} ${16-lift*1.6} ${r} ${16-lift*.45}`,2.6*size)
+    path(back,`M${r} ${16-lift*.45} C${r+w*.11} 18 ${gutter} 12 ${gutter} 31`,1.8*size)
+    ring.parentNode.style.top=(end-60)+'px'
+    path(ring,`M${gutter} 60 C${gutter} ${63+h} ${l+39} ${60+h} ${l+75} ${60+h}
+      C${right-72} ${60+h} ${right+3} ${64+h} ${right} 59
+      C${right-2} ${54-h} ${right-62} ${57-h} ${l+83} ${60-h}
+      Q${l-4} ${61-h} ${l} 63 Q${l+1} ${60+h*.79} ${l+28} ${60+h*.94}`,2*size+.55)
+    Object.assign(rail.style,{left:(gutter-.5)+'px',top:(y+15)+'px',height:(end-y-15)+'px'})
     dirty=false
+    previous=-1
   }
-  function draw(now) {
+  // All geometry is cached. Between the two short strokes only compositor transforms change.
+  function draw(now){
     frame=0
-    if(dirty) measure()
-    const s = Math.max(0,scrollY)
-    svg.querySelector('g').setAttribute('transform', 'translate(0 '+(-s)+')')
+    const s=Math.max(0,scrollY)
+    if(dirty)measure()
+    if(!begin)begin=now
+    const {x,w,size,gutter,y,r,lift,end,first,last,span}=geometry
     const reduced=motion.matches
-    const t = reduced ? 1 : ease(clamp((now-birth-120)/1100))
-    const turn = ease(clamp(s/first))
-    const progress = clamp((s-first)/(last-first))
-    const finish = ease(clamp((s-last)/Math.min(190,Math.max(1,document.documentElement.scrollHeight-innerHeight-last))))
-    let point=trace(start,turn ? 1 : t)
-    const b=trace(back,turn), e=trace(ring,finish)
-    const follow=y+15+(end-y-15)*progress
-    clip.setAttribute('height',follow)
-    rail.style.visibility = progress && !reduced ? 'visible':'hidden'
-    if(turn) point=b
-    if(progress) point=rail.getPointAtLength(progress*rail.len)
-    if(finish) point=e
-    const shrink=ease(clamp((turn-.08)/.92))
-    const scale=size*(1-.37*shrink)
-    const angle=-57-33*shrink+Math.sin(point.y/48)*Math.min(3,gutter*.1)*shrink
-    // Point outwards around the contact so the label remains legible.
-    const tilt = finish ? -90-110*finish : angle
-    const radius = finish ? scale*(1-.38*Math.sin(finish*Math.PI)) : scale
-    pen.setAttribute('transform',`translate(${point.x} ${point.y-s}) rotate(${tilt}) scale(${radius})`)
-    pen.style.opacity = reduced ? 0 : (1-ease(clamp((finish-.015)*9)))*clamp(t*32)
+    const t=reduced||s>0?1:ease(clamp((now-begin)/950))
+    if(t===1)begin=-10000
+    const turn=ease(clamp(s/first)),progress=clamp((s-first)/(last-first))
+    const finish=ease(clamp((s-last)/span))
+    if(previous<0)ink.style.visibility='visible'
+    if(previous<0 || tick!==t)start.style.strokeDashoffset=1-t
+    if(previous<0 || s<first || previous<first){back.style.strokeDashoffset=reduced?1:1-turn;back.style.visibility=turn&&!reduced?'visible':'hidden'}
+    if(previous<0 || s>=last || previous>=last){ring.style.strokeDashoffset=reduced?0:1-finish;ring.style.visibility=finish||reduced?'visible':'hidden'}
+    previous=s;tick=t
     if(reduced) {
-      trace(back,0)
-      trace(ring,1)
-    } else if(t<1 && !s) request()
+      rail.style.transform='scaleY(0)'
+      nib.style.visibility='hidden'
+      return
+    }
+    rail.style.transform='scaleY('+progress+')'
+    let px=gutter,py=y+15+(end-y-15)*progress
+    if(turn<1){
+      const a=1-turn
+      px=turn? a*a*a*r+3*a*a*turn*(r+w*.11)+(3*a*turn*turn+turn**3)*gutter :
+        (1-t)**2*(x+2)+2*(1-t)*t*(x+w*.43)+t*t*r
+      py=y+(turn? -(a**3)*lift*.45+6*a*a*turn-12*a*turn*turn+15*turn**3 :
+        -3.2*t*(1-t)*lift-t*t*lift*.45)
+    }
+    const scale=size*(1-.37*turn),angle=-57-33*turn+Math.sin(py/80)*1.25*turn
+    nib.style.visibility=finish>=.14?'hidden':'visible'
+    nib.style.opacity=clamp(1-finish*7)
+    nib.style.transform=`translate3d(${px}px,${py-s-12}px,0) rotate(${angle}deg) scale(${scale})`
+    if(t<1)request()
   }
-  function request() { if(!frame) frame=requestAnimationFrame(draw) }
-  function resize() { dirty=true;request() }
+  function request(){if(!frame)frame=requestAnimationFrame(draw)}
+  function resize(){dirty=true;request()}
   const observer=new ResizeObserver(resize)
   document.querySelectorAll('main section,footer,body').forEach(el=>observer.observe(el))
-  addEventListener('resize',resize)
-  addEventListener('scroll',request,{passive:true})
+  // Mobile address bars resize the viewport during a swipe. Re-measure once it settles.
+  let resizeTimer
+  addEventListener('resize',()=>{
+    clearTimeout(resizeTimer)
+    resizeTimer=setTimeout(resize,160)
+  },{passive:true})
+  addEventListener('scroll',()=>{if(!motion.matches)request()},{passive:true})
   motion.addEventListener('change',resize)
   document.fonts.ready.then(resize)
   request()

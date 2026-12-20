@@ -6,7 +6,7 @@ const Tide = (() => {
   ]
   function markup(full=false) {
     return `<div class="tide" ${full?'':'data-id="priliv"'} role="group" aria-label="Прилив. Коллекция холодного чая">
-      <div class="sea"><canvas width="1200" height="1000" role="img" aria-label="Алюминиевая банка чая «Прилив»"></canvas></div>
+      <div class="sea"><img alt="Чай с облепихой" loading="lazy" decoding="async" width="720" height="600" src="/assets/tea-start.webp"><canvas hidden width="1200" height="1000" role="img" aria-label="Алюминиевая банка чая «Прилив»"></canvas></div>
       <div class="tide-copy"><div class="tide-meta">ПРИЛИВ &nbsp; / &nbsp; УПАКОВКА</div>
       <div aria-live="polite"><div class="tide-title"></div><div class="tide-kind"></div></div>
       <div class="tide-picker" role="group" aria-label="Выберите вкус">${flavours.map(([title],i)=>`<button type="button" aria-pressed="${!i}">${title}</button>`).join('')}</div>
@@ -95,7 +95,8 @@ const Tide = (() => {
   function mount(el) {
     if (!el || cleanups.has(el)) return
     const canvas=el.querySelector('canvas'),buttons=[...el.querySelectorAll('button')]
-    const textures=flavours.map((_,i)=>label(i))
+    const textures=[]
+    const still=el.querySelector('.sea img')
     let selected=0,frame=0,shown=0
     function pick(i,animate=true) {
       cancelAnimationFrame(frame)
@@ -106,6 +107,12 @@ const Tide = (() => {
       el.querySelector('.tide-title').textContent=name
       el.querySelector('.tide-kind').textContent=kind+'  /  330 мл'
       buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+      if (!animate) return
+      textures[old] ||= label(old)
+      textures[i] ||= label(i)
+      canvas.hidden=false
+      still.hidden=true
+      canvas.setAttribute('aria-label','Чай «Прилив» — '+name)
       const start=performance.now()
       const duration=animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?970:0
       function step(now){
@@ -115,15 +122,11 @@ const Tide = (() => {
         draw(canvas,textures[shown],shown,u,Math.sin(u*Math.PI))
         if(t<1 && el.isConnected) frame=requestAnimationFrame(step)
       }
-      step(start)
+      frame=requestAnimationFrame(step)
     }
     buttons.forEach((b,i)=>b.onclick=()=>{if(selected!==i)pick(i)})
     pick(0,false)
-    const io=new IntersectionObserver(entries=>{
-      if(entries[0].isIntersecting){io.disconnect();if(!selected&&!matchMedia('(prefers-reduced-motion: reduce)').matches)canvas.animate([{transform:'translateY(4%)'},{transform:'translateY(0)'}],{duration:850,easing:'ease-out'})}
-    },{threshold:.28})
-    io.observe(el)
-    cleanups.set(el,()=>{io.disconnect();cancelAnimationFrame(frame)})
+    cleanups.set(el,()=>cancelAnimationFrame(frame))
   }
   function refresh(){
     for(const [el,stop] of cleanups)if(!el.isConnected){stop();cleanups.delete(el)}

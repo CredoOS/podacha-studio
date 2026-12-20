@@ -70,7 +70,7 @@ const $ = (q) => document.querySelector(q),
     '" height="' +
     dimensions[file][1] +
     '" ' +
-    (lazy ? 'loading="lazy" ' : '') +
+    (lazy ? 'loading="lazy" decoding="async" ' : '') +
     'src="/assets/' +
     file +
     '" alt="' +
@@ -361,17 +361,6 @@ function swipe(el, cb) {
     { passive: true },
   )
   el.addEventListener(
-    'touchmove',
-    (e) => {
-      if (!start || !e.cancelable) return
-      const touch = e.touches[0]
-      const dx = Math.abs(touch.clientX - start.clientX)
-      const dy = Math.abs(touch.clientY - start.clientY)
-      if (dx > 12 && dx > dy) e.preventDefault()
-    },
-    { passive: false },
-  )
-  el.addEventListener(
     'touchend',
     (e) => {
       if (!start) return
@@ -381,12 +370,11 @@ function swipe(el, cb) {
       const dy = end.clientY - start.clientY
       start = null
       if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) {
-        if (e.cancelable) e.preventDefault()
         block = performance.now() + 400
         cb(dx < 0 ? 1 : -1)
       }
     },
-    { passive: false },
+    { passive: true },
   )
   el.addEventListener('touchcancel', () => (start = null), { passive: true })
 }
@@ -401,7 +389,7 @@ function card(w) {
   const type = w.c === 6 ? 'video ' + w.id : w.c === 3 ? 'deck' : w.old ? 'legacy' : ''
   const tag = { 3: 'PDF / 4 слайда', 6: 'Смотреть / 0:10' }[w.c]
   const desc = details[w.id]
-  const shot = w.id === 'oberton' ? Oberton.series() : ''
+  const shot = w.id === 'oberton' ? '<img loading="lazy" decoding="async" width="960" height="640" alt="Три афиши фестиваля «Обертон»" src="/assets/posters.webp">' : ''
   return (
     '<a class="card" data-id="' +
     w.id +
@@ -491,7 +479,17 @@ function displayRail(list) {
     turn(e.key === 'ArrowRight' ? 1 : -1)
   }
 }
+// Keep the initial mobile download close to the visible area. The grid already
+// reserves each image's aspect ratio, so loading covers cannot move the controls.
+const coverObserver = new IntersectionObserver((entries, observer) => {
+  for (const {target, isIntersecting} of entries) if (isIntersecting && target.isConnected) {
+    observer.unobserve(target)
+    target.src = target.dataset.cover
+    target.removeAttribute('data-cover')
+  }
+}, {rootMargin:'700px 0px'})
 function draw() {
+  coverObserver.disconnect()
   all('#filters button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.c === mode))
   const list = collection(mode)
   const n = list.length
@@ -524,9 +522,9 @@ function draw() {
     return
   }
   $('#rail').replaceChildren()
-  grid.innerHTML = (mode === -1 && !expanded ? list.slice(0, 7) : list).map(card).join('')
+  grid.innerHTML = (mode === -1 && !expanded ? list.slice(0, 7) : list).map(card).join('').replaceAll(' src="/assets/', ' data-cover="/assets/')
+  grid.querySelectorAll('img[data-cover]').forEach(el=>coverObserver.observe(el))
   Tide.refresh()
-  if ($('.ot-grid')) Oberton.paintSeries($('.ot-grid'))
   $('#more').hidden = list.length <= 6 || mode !== -1
   $('#more').textContent = expanded ? 'Свернуть каталог' : 'Показать все работы (' + works.length + ')'
 }
@@ -896,6 +894,14 @@ function closeOnBackdrop(dialog, close) {
 }
 closeOnBackdrop(modal, end)
 closeOnBackdrop(brief, () => brief.close())
+// Videos have fixed dimensions. Fetch posters only as the film section approaches.
+const posters = new IntersectionObserver((entries, observer) => {
+  for (const {target, isIntersecting} of entries) if (isIntersecting) {
+    target.poster = target.dataset.poster
+    observer.unobserve(target)
+  }
+}, {rootMargin:'750px 0px'})
+all('video[data-poster]').forEach(v=>posters.observe(v))
 const playbackObserver = new IntersectionObserver(
   (entries) => {
     for (const entry of entries) {

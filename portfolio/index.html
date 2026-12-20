@@ -16,8 +16,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%23D62E22'/%3E%3C/svg%3E">
 <link rel="preload" href="/assets/cg.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/assets/golos-text-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css?v=14"><link rel="stylesheet" href="/oberton.css?v=14">
-<link rel="stylesheet" href="/sites.css?v=14">
+<link rel="stylesheet" href="/style.css?v=15"><link rel="stylesheet" href="/oberton.css?v=15">
+<link rel="stylesheet" href="/sites.css?v=15">
 </head>
 <body id="top">
 <a class="skip" href="#work">Перейти к работам</a>
@@ -33,7 +33,7 @@
 <a class="down" href="#work">Смотреть работы <span aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1v15m-6-6 6 6 6-6"/></svg></span></a>
 <a class="direct" href="https://t.me/studio_podacha" target="_blank" rel="noopener noreferrer">Написать в Telegram <b class="arrow"></b></a></div>
 </div>
-<div class="feature"><a class="visual" data-scene="red" href="/projects/red/" aria-label="Открыть проект Ход"><img fetchpriority="high" src="/assets/red.webp" width="1536" height="1024" alt="Бегунья в алой ветровке в прыжке"></a>
+<div class="feature"><a class="visual" data-scene="red" href="/projects/red/" aria-label="Открыть проект Ход"><img fetchpriority="high" srcset="/assets/red-small.webp 900w, /assets/red.webp 1536w" sizes="(max-width:760px) 91vw, 57vw" src="/assets/red.webp" width="1536" height="1024" alt="Бегунья в алой ветровке в прыжке"></a>
 <div class="caption"><a href="/projects/red/" id="featured">Ход <span>Реклама</span></a>
 <div class="ctrl"><button aria-label="Предыдущая работа" id="prev">←</button><output>01 / 04</output><button aria-label="Следующая работа" id="next">→</button></div></div></div>
 </section>
@@ -43,9 +43,9 @@
 <div class="estimate"><div><h3>Есть похожая задача?</h3><p>Пришлите ссылку или фото продукта. Подскажем, с чего начать, сколько это стоит и когда будет готово.</p></div><button class="pill" id="estimate" data-ask="">Узнать стоимость <b class="arrow"></b></button></div></section>
 <section id="film"><div class="head"><h2>В <i>движении</i><em>.</em></h2><p>Предметная реклама, афиша и заставка. Три ролика по 10 секунд со звуком.</p></div>
 <div class="screening">
-<figure><video controls playsinline preload="none" width="1280" height="720" poster="/assets/soda-poster.webp" src="/assets/soda.mp4" aria-label="Volna, реклама лимонада"></video><figcaption><a href="#p/soda">Volna <b class="arrow"></b></a><span>Предметная реклама / 16:9</span></figcaption></figure>
-<figure><video controls playsinline preload="none" width="720" height="1280" poster="/assets/orb-poster.webp" src="/assets/orb.mp4" aria-label="Формы звука, афиша фестиваля"></video><figcaption><a href="#p/orb">Формы звука <b class="arrow"></b></a><span>Афиша / 9:16</span></figcaption></figure>
-<figure><video controls playsinline preload="none" width="1280" height="720" poster="/assets/tempo-poster.webp" src="/assets/tempo.mp4" aria-label="Разбег, клубная заставка"></video><figcaption><a href="#p/tempo">Разбег <b class="arrow"></b></a><span>Заставка / 16:9</span></figcaption></figure>
+<figure><video controls playsinline preload="none" width="1280" height="720" data-poster="/assets/soda-poster.webp" src="/assets/soda.mp4" aria-label="Volna, реклама лимонада"></video><figcaption><a href="#p/soda">Volna <b class="arrow"></b></a><span>Предметная реклама / 16:9</span></figcaption></figure>
+<figure><video controls playsinline preload="none" width="720" height="1280" data-poster="/assets/orb-poster.webp" src="/assets/orb.mp4" aria-label="Формы звука, афиша фестиваля"></video><figcaption><a href="#p/orb">Формы звука <b class="arrow"></b></a><span>Афиша / 9:16</span></figcaption></figure>
+<figure><video controls playsinline preload="none" width="1280" height="720" data-poster="/assets/tempo-poster.webp" src="/assets/tempo.mp4" aria-label="Разбег, клубная заставка"></video><figcaption><a href="#p/tempo">Разбег <b class="arrow"></b></a><span>Заставка / 16:9</span></figcaption></figure>
 </div><button class="outline" data-ask="Видео и анимация">Рассчитать стоимость ролика <b class="arrow"></b></button></section>
 <section id="compare" aria-label="Кампания Volna">
 <div class="head"><h2>Одна кампания<em>.</em><br><i>Три формата</i></h2><p>Как показать лимонад Volna на улице, в соцсетях и в каталоге? Для каждого формата мы выбрали свой акцент.</p></div>
@@ -79,4 +79,4 @@
 <button class="copy-contact" data-copy="podacha7@mail.ru" aria-label="Скопировать podacha7@mail.ru">podacha7@mail.ru</button>
 <a href="tel:+79953256695">+7 995 325-66-95</a></div>
 <output id="note" role="status"></output></dialog>
-<script src="/projects.js?v=14"></script><script src="/oberton.js?v=14"></script><script src="/sites.js?v=14"></script><script src="/tide.js?v=14"></script><script src="/main.js?v=14"></script></body></html>
+<script src="/projects.js?v=15"></script><script src="/oberton.js?v=15"></script><script src="/sites.js?v=15"></script><script src="/tide.js?v=15"></script><script src="/main.js?v=15"></script></body></html>

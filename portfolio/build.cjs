@@ -98,6 +98,7 @@ for (const name of [
   'pencil.js',
   'tide.js',
   'assets/priliv.webp',
+  'assets/posters.webp','assets/tea-start.webp','assets/red-small.webp',
   ...['veloce','volna','gran','mys'].flatMap(id=>['assets/'+id+'.webp','assets/'+id+'2.webp']),
   'style.css',
   'oberton.css',
@@ -117,7 +118,7 @@ const grouped = verticals.flatMap((v, i) => {
 })
 if (grouped.length !== works.length || new Set(grouped).size !== works.length)
   throw Error('Project category mismatch')
-emit('/', pageShell(html).replace('</body>', '<script src="/pencil.js?v=1"></script></body>'))
+emit('/', pageShell(html).replace('</body>', '<script src="/pencil.js?v=2"></script></body>'))
 verticals.forEach(([slug, h1, h2, lead, id], i) => {
   const path = '/services/' + slug + '/'
   const w = works.find((v) => v.id === id)
