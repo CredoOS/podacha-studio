@@ -95,6 +95,7 @@ for (const name of [
   'projects.js',
   'oberton.js',
   'main.js',
+  'pencil.js',
   'style.css',
   'oberton.css',
   'assets/Golos-OFL.txt',
@@ -113,7 +114,7 @@ const grouped = verticals.flatMap((v, i) => {
 })
 if (grouped.length !== works.length || new Set(grouped).size !== works.length)
   throw Error('Project category mismatch')
-emit('/', pageShell(html))
+emit('/', pageShell(html).replace('</body>', '<script src="/pencil.js?v=1"></script></body>'))
 verticals.forEach(([slug, h1, h2, lead, id], i) => {
   const path = '/services/' + slug + '/'
   const w = works.find((v) => v.id === id)
