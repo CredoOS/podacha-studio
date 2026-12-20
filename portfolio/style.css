@@ -3256,3 +3256,68 @@ body:not(.service-page) .hero .ctrl button {
 }
 
 #grid img[data-cover]{visibility:hidden}
+
+/* Project brief */
+#brief {
+  --lift: 4px 5px 10px #56402c24, -4px -5px 10px #fff;
+  --well: inset 3px 4px 7px #59483923, inset -3px -4px 7px #fff;
+  border-radius: 32px;
+  padding: clamp(20px,5vw,36px);
+  width: 484px;
+  background: var(--paper);
+  box-shadow: inset 1px 1px 2px white, 0 18px 56px #23160630;
+}
+#brief [hidden] {display:none!important}
+#brief .x {top:14px; right:14px; font-size:26px; border-radius:50%}
+.brief-top {display:flex; align-items:center; justify-content:space-between; margin-right:56px; min-height:44px}
+#step-count {font-size:13px; color:var(--graphite)}
+#brief .meter {display:flex; gap:5px; margin:18px 0 26px}
+#brief .meter i {flex:1; height:4px; background:#ddd6cd; border-radius:6px; overflow:hidden}
+#brief .meter i:before {content:''; display:block; height:100%; background:var(--red); transform:scaleX(0); transform-origin:left}
+#brief .meter i.filled:before {transform:scaleX(1)}
+#brief #task {font-size:clamp(30px,7vw,42px); margin:0 0 12px; outline:none; overflow-wrap:anywhere}
+#brief #hint {font-size:16px; margin:0 0 22px; color:var(--graphite)}
+#brief #need {margin:0; border-radius:18px; min-height:54px; padding:0 16px; box-shadow:var(--well); border-color:#c3bbb1}
+.timing {display:grid; grid-template-columns:repeat(2,1fr); gap:12px}
+#brief :is(.timing button,.brief-nav button,.brief-actions a,.x) {
+  background:var(--paper); box-shadow:var(--lift); border:0; color:var(--ink);
+  font-size:16px; min-height:50px; border-radius:30px; font-weight:600;
+}
+#brief button.x {min-height:44px; font-size:25px; font-weight:400; top:clamp(20px,5vw,36px); right:clamp(20px,5vw,36px)}
+#brief .timing button[aria-pressed=true] {box-shadow:var(--well); color:#b0271c; border:1px solid #d62e2266}
+#brief .timing button[aria-pressed=true]:before {content:'✓ ';font-size:14px}
+.brief-nav {display:flex; align-items:center; gap:14px; margin-top:28px}
+#brief #back-step {display:grid; place-items:center; width:44px; height:44px; border-radius:50%; box-shadow:var(--lift)}
+#brief #back-step:not([hidden]) + .dot, #brief:has(#send-step:not([hidden])) .brief-nav {display:none}
+#brief :is(summary,.manual button,.manual a,#back-step):hover {color:#a62319}
+#brief #skip-step {box-shadow:none; font-weight:400; font-size:14px; text-decoration:underline; text-underline-offset:4px}
+#brief #next-step, #brief #telegram {background:var(--red); color:white; flex:1; box-shadow: inset 0 2px 3px #ffffff52, 3px 6px 12px #9a332432}
+#brief #next-step:after {content:'→'; margin-left:10px}
+#brief .brief-actions {gap:14px}
+#brief .explain {margin:20px 0 6px; line-height:1.45}
+#brief summary {font-size:15px; cursor:pointer; padding:13px 0}
+#brief .manual {margin:0; padding:4px 0; font-size:15px}
+@media (max-height:620px) {
+  #brief .meter {margin:12px 0 16px}
+  #brief #hint {margin-bottom:14px}
+  #brief .timing {gap:8px}
+  #brief .brief-nav {margin-top:18px}
+  #brief #task {font-size:28px}
+}
+#brief :is(button,a,select,summary):focus-visible {outline:2px solid var(--ink);outline-offset:3px}
+@media (max-width:480px) {
+  #brief .x {top:13px;right:12px}
+  #brief .dot {font-size:12px; letter-spacing:0}
+  #brief .timing button {font-size:14px}
+  #brief .brief-top {margin-right:52px}
+}
+@media (max-width:370px) {
+  #brief .timing {grid-template-columns:1fr}
+  #brief #step-count {font-size:11px}
+  #brief #skip-step {font-size:13px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  #brief .meter i:before {transition:transform .28s ease-out}
+  #brief :is(button,.brief-actions a) {transition:transform .14s ease-out}
+  #brief :is(button,.brief-actions a):active {transform:scale(.965)}
+}
