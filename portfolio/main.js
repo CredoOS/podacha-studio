@@ -1,4 +1,6 @@
 const dimensions = {
+  ...Object.fromEntries(['veloce','volna','gran','mys'].flatMap(id=>['','2'].map(n=>[id+n+'.webp',[1440,960]]))),
+  'priliv.webp':[1440,960],
   'oberton.jpg': [1440, 960],
   'goods0.webp': [768, 512],
   'goods1.webp': [768, 512],
@@ -135,7 +137,7 @@ const directlyOpened = Boolean(projectFromPath(location.pathname))
 const portfolioPath = directlyOpened ? '/' : location.pathname + location.search
 const picks =
   landing < 0
-    ? ['red', 'goods0', 'web0', 'khrust']
+    ? ['red', 'veloce', 'priliv', 'mys']
     : [...new Set([verticals[landing][4], ...collection(landing).map((w) => w.id)])]
 mode = landing
 const projectPath = (w) => '/projects/' + w.id + '/'
@@ -216,7 +218,7 @@ const placeOf = (node) =>
                     : 'portfolio'
 const ctas = '[data-ask],#order,#similar,a.direct'
 function measureNode(node, kind) {
-  if (node.matches('.card')) {
+  if (node.matches('.card,.tide[data-id]')) {
     const w = get(node.dataset.id)
     if (w)
       counter('card_' + kind, {
@@ -261,7 +263,7 @@ function setupCounters() {
     )
     function refresh() {
       observer.disconnect()
-      all(ctas + ',.card,#filters').forEach((node) => observer.observe(node))
+      all(ctas + ',.card,.tide[data-id],#filters').forEach((node) => observer.observe(node))
     }
     refresh()
     for (const n of [grid, $('#rail'), article]) new MutationObserver(refresh).observe(n, { childList: true })
@@ -271,7 +273,7 @@ function setupCounters() {
   document.addEventListener(
     'click',
     (e) => {
-      const node = e.target.closest(ctas + ',.card')
+      const node = e.target.closest(ctas + ',.card,.tide[data-id]')
       if (node) {
         measureNode(node, 'seen')
         measureNode(node, 'click')
@@ -389,7 +391,13 @@ function swipe(el, cb) {
   el.addEventListener('touchcancel', () => (start = null), { passive: true })
 }
 swipe($('.visual'), feature)
+function launchLink(w) {
+  return `<a href="${w.url}" target="_blank" rel="noopener noreferrer" class="demo-link" aria-label="Открыть сайт ${w.name} в новой вкладке">Открыть сайт <b class="arrow"></b></a>`
+}
 function card(w) {
+  if(w.id==='priliv') return Tide.markup()
+  if(w.url) return `<div class="card launch" data-id="${w.id}"><a href="${projectPath(w)}"><span class="picture">${img(w.file,w.sub,true)}</span><h3>${w.name}</h3><span class="what">${details[w.id][1]}</span></a>${launchLink(w)}</div>`
+
   const type = w.c === 6 ? 'video ' + w.id : w.c === 3 ? 'deck' : w.old ? 'legacy' : ''
   const tag = { 3: 'PDF / 4 слайда', 6: 'Смотреть / 0:10' }[w.c]
   const desc = details[w.id]
@@ -489,7 +497,7 @@ function draw() {
   const n = list.length
   $('.concept').textContent =
     mode === -1
-      ? n + ' авторская концепция студии'
+      ? 'Авторские концепции · ' + n
       : services[mode][0] + ' · ' + n + (n > 4 ? ' концепций' : n === 1 ? ' концепция' : ' концепции')
   $('#estimate').dataset.ask = mode < 0 ? '' : services[mode][0]
   $('.estimate p').textContent =
@@ -511,11 +519,13 @@ function draw() {
   if (gallery) {
     $('#more').hidden = true
     grid.innerHTML = ''
+    Tide.refresh()
     displayRail(list)
     return
   }
   $('#rail').replaceChildren()
-  grid.innerHTML = (mode === -1 && !expanded ? list.slice(0, 6) : list).map(card).join('')
+  grid.innerHTML = (mode === -1 && !expanded ? list.slice(0, 7) : list).map(card).join('')
+  Tide.refresh()
   if ($('.ot-grid')) Oberton.paintSeries($('.ot-grid'))
   $('#more').hidden = list.length <= 6 || mode !== -1
   $('#more').textContent = expanded ? 'Свернуть каталог' : 'Показать все работы (' + works.length + ')'
@@ -527,7 +537,7 @@ $('#more').onclick = () => {
     $('#work').focus({ preventScroll: true })
     $('#work').scrollIntoView()
   } else {
-    const nextCard = all('.card')[6]
+    const nextCard = grid.children[7].querySelector('a') || grid.children[7]
     nextCard.focus({ preventScroll: true })
     nextCard.scrollIntoView({ block: 'start' })
   }
@@ -730,7 +740,9 @@ function renderProject(w) {
       easing: 'cubic-bezier(.16,.88,.25,1)',
     })
   let html = ''
-  if (w.id === 'oberton') html = Oberton.caseBody()
+  if(w.url) html = `<div class="launch-case"><div>${launchLink(w)}<span>Демо · ${w.sub}</span></div><a target="_blank" rel="noopener noreferrer" href="${w.url}">${img(w.file,w.name+' — '+w.sub)}</a><h3>${w.second}</h3>${img(w.id+'2.webp',w.second,true)}</div>`
+  else if(w.id==='priliv') html=Tide.markup(true)+'<h3 class="chapter">На одной полке</h3>'+img(w.file,'Три вкуса коллекции «Прилив»')
+  else if (w.id === 'oberton') html = Oberton.caseBody()
   else if (w.c === 3)
     html =
       '<div id="sheet"></div><div class="actions"><button class="outline" id="left" aria-label="Предыдущий слайд">←</button><output id="page"></output><button class="outline" id="right" aria-label="Следующий слайд">→</button><a class="pill" download href="/assets/' +
@@ -798,7 +810,8 @@ function renderProject(w) {
     $('#right').onclick = () => flip(slide + 1)
     swipe($('#sheet'), (n) => flip(slide + n))
   }
-  if (w.c === 2) SiteShowcase.mount(article, w.id)
+  Tide.refresh()
+  if (w.c === 2 && !w.url) SiteShowcase.mount(article, w.id)
   $('#order').onclick = $('#similar').onclick = () => ask(categoryName(w, projectMode), w)
   if (!modal.open) modal.showModal()
   if (motion) article.querySelectorAll('.cut,.chapter').forEach((el) => chapterIO.observe(el))
@@ -821,6 +834,7 @@ function route() {
     chapterIO.disconnect()
     modal.close()
     article.innerHTML = ''
+    Tide.refresh()
     selected = null
     const focus = lastFocus?.isConnected ? lastFocus : $('#work')
     focus.focus({ preventScroll: true })
@@ -1058,6 +1072,7 @@ document.addEventListener('click', (e) => {
       })
   }
 
+  if ('filter' in d && target.closest('nav')) e.preventDefault()
   if ('c' in d || 'filter' in d) {
     const filter = +(d.c ?? d.filter)
     if (filter !== mode) {

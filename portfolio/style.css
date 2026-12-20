@@ -3186,3 +3186,56 @@ body:not(.service-page) .hero .ctrl button {
 @media (max-width: 375px) {
   header .arrow { display: none }
 }
+
+/* Interactive packaging and published websites */
+#grid .launch{position:relative;min-width:0}
+#grid .launch>a:first-child{display:block}
+#grid .launch h3{padding-right:135px}
+#grid .launch .picture{aspect-ratio:1.5;overflow:hidden}
+#grid .launch .picture img{width:100%;height:100%;object-fit:contain;transform:none}
+#grid .launch:hover img{transform:none}
+#grid .launch .what{padding-right:120px}
+.demo-link,.tide-link{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-size:15px;font-weight:600}
+.launch .demo-link{position:absolute;right:0;top:auto;margin-top:-51px;font-size:14px}
+.demo-link:hover,.tide-link:hover{color:var(--red)}
+.launch-case>div{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:8px 0 24px;font-size:14px}
+.launch-case .demo-link{padding:0 22px;background:var(--red);color:white;border-radius:32px}
+.launch-case h3{margin:40px 0 16px;font-size:clamp(23px,3vw,44px)}
+#case .launch-case img{width:100%;height:auto;display:block;max-height:none}
+#grid .card{grid-column:span 6}
+#grid .card .picture:not(.legacy):not(.video):not(.deck){aspect-ratio:1.5}
+.tide{isolation:isolate;grid-column:1/-1;min-width:0;background:#ffbe65;color:#251811;position:relative;display:grid;grid-template-columns:45% 55%;align-items:center;transition:background-color .65s;overflow:hidden;container-type:inline-size}
+.tide .sea{grid-area:1/2}
+.tide canvas{width:100%;display:block}
+.tide-copy{grid-area:1/1;padding:8% 0 8% 12%;position:relative}
+.tide-meta{font-size:clamp(11px,1.1cqw,17px);letter-spacing:.13em;font-weight:600}
+.tide-title{font:italic 7.8cqw/.98 CG,serif;letter-spacing:-.05em;margin:4cqw 0 1.2cqw}
+.tide-kind{font-size:clamp(14px,1.4cqw,23px)}
+.tide-picker{display:flex;flex-wrap:wrap;gap:6px;margin:3.2cqw 0 1.4cqw}
+.tide-picker button{font:inherit;font-size:clamp(13px,1.06cqw,17px);min-height:44px;color:inherit;padding:0 1.3cqw;border:1px solid #25181175;border-radius:44px}
+.tide-picker button[aria-pressed=true]{color:white;background:#251811}
+.tide-picker button:hover{border-color:currentColor}
+.tide-link:hover{color:#251811;text-decoration:underline}
+@media(max-width:980px){
+  #grid .launch .what{padding:0}
+  #grid .launch h3{padding:0}
+  .launch .demo-link{position:static;margin:2px 0 0;text-decoration:underline;text-underline-offset:4px}
+}
+@media(max-width:760px){
+  .tide{display:flex;flex-direction:column;align-items:stretch}
+  .tide .sea{width:100%;margin-top:5px}
+  .tide-copy{padding:0 4% 4%;text-align:center}
+  .tide-title{font-size:15cqw;margin:4cqw 0 2cqw}
+  .tide-picker{justify-content:center;gap:4px;margin-top:16px}
+  .tide-picker button{font-size:clamp(11px,3.55cqw,15px);padding:0 2.2cqw}
+}
+@media(prefers-reduced-motion:reduce){.tide{transition:none}}
+.tide canvas{mask-image:linear-gradient(90deg,transparent,#000 22%,#000 85%,transparent)}
+.tide-title{font-style:normal}
+.tide-link{margin-block:2px}
+@media(min-width:761px) and (max-width:1100px){
+  header nav{gap:1.55vw;font-size:13px}
+  header .pill{white-space:nowrap;padding-inline:14px}
+  header img{width:clamp(115px,14vw,154px)}
+}
+#case .tide-title{line-height:1.05}
