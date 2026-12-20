@@ -1002,7 +1002,7 @@ function ask(s = '', project = null) {
   const index = s ? services.findIndex((item) => item[0] === s) : landing >= 0 ? landing : mode
   const picker = $('#need')
   const fixed = !!project || !!s || landing >= 0
-  picker.value = String(index)
+  picker.querySelector('input[value="' + index + '"]').checked = true
   const choices = all('#brief [data-time]')
   let time = '', step = fixed ? 1 : 0, previous = step
   const selectTime = value => {
@@ -1013,7 +1013,7 @@ function ask(s = '', project = null) {
   choices.forEach(button => button.onclick = () => selectTime(button.dataset.time))
   const renderStep = n => {
     step = n
-    const service = Number(picker.value)
+    const service = Number(picker.querySelector(':checked').value)
     const context = project ? 'По примеру «' + project.name + '»' : services[service]?.[0]
     const count = fixed ? 2 : 3
     const current = step + 1 - Number(fixed)
@@ -1024,7 +1024,7 @@ function ask(s = '', project = null) {
     })
     $('#task').textContent = ['Что нужно сделать?', 'К какому сроку?', 'Куда отправим запрос?'][step]
     $('#hint').textContent = [
-      'Выберите услугу. Если пока сомневаетесь, поможем определиться в переписке.',
+      'Выберите одно направление.',
       (context ? context + '. ' : '') + 'Укажите желаемый срок. Точную дату согласуем с вами.',
       (context || 'Обсуждение проекта') + (time ? ' · ' + time : '. Сроки обсудим в переписке.')
     ][step]
@@ -1235,7 +1235,27 @@ for (const id of ['gallery', 'tiles'])
     draw()
   }
 
-services.forEach(([name], index) => $('#need').add(new Option(name, index)))
+const serviceIcons = [
+  'M12 2 22 20H2Z M7 11h10 M12 2v18',
+  'M12 2 22 7v10l-10 5-10-5V7Z M2 7l10 5 10-5 M12 12v10 M7 4.5l10 5',
+  'M3 4h18v16H3Z M3 9h18 M6 6.5h.3 M9 6.5h.3 M11 9v11',
+  'M2 4h20v13H2Z M12 17v4 M8 21h8 M6 13l4-4 3 2 5-4',
+  'M3 10v5h5l12 5V4L8 10Z M8 10v5 M5 15l2 6h3l-2-6',
+  'M7 3h14v15H7Z M3 7v15h14 M10 14l3-4 2 2 3-4 M11 7h.5',
+  'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M10 7.5l7 4.5-7 4.5Z',
+  'M3 8V3h5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
+  'M3 4h18v13H10l-6 4v-4H3Z M7 9h10 M7 12h6'
+]
+const serviceNames = [...services.map(([name]) => name), 'Нужна консультация']
+serviceNames.forEach((name, i) => {
+  const label = document.createElement('label')
+  label.innerHTML = `<input type="radio" name="brief-service" value="${i === services.length ? -1 : i}">
+    <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${serviceIcons[i]}"/>
+      <path d="M4 12l5 5L20 6"/></svg></span>`
+  label.querySelector('span').append(name)
+  $('#need').append(label)
+})
 const privacyButton = $('#privacy')
 try {
   const privacyLabel = () =>
