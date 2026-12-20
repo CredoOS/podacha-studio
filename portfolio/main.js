@@ -969,7 +969,7 @@ const language = [
   'предметные изображения',
 ]
 let source = {}
-function compose(index, project) {
+function compose(index, project, time = '') {
   const what = index < 0 ? 'обсудить проект' : 'заказать ' + language[index]
   // Draft contains public catalogue information only. The visitor adds their own details in the app.
   return (
@@ -977,6 +977,7 @@ function compose(index, project) {
     what +
     '.' +
     (project ? ' Понравилась работа «' + project.name + '».' : '') +
+    (time ? ' ' + time : '') +
     ' Подскажите, пожалуйста, стоимость и сроки.' +
     (campaignTag && ['telegram', 'instagram', 'vk', 'mail', 'maps', 'search', 'outdoor'].includes(acquisition)
       ? '\nПОДАЧА · ' +
@@ -1000,41 +1001,75 @@ all('a.direct').forEach((node) => (node.href = tg(landing)))
 function ask(s = '', project = null) {
   const index = s ? services.findIndex((item) => item[0] === s) : landing >= 0 ? landing : mode
   const picker = $('#need')
-  picker.hidden = !!project || !!s || landing >= 0
+  const fixed = !!project || !!s || landing >= 0
   picker.value = String(index)
-  picker.onchange = () => updateDraft(Number(picker.value), null)
-  updateDraft(index, project)
+  const choices = all('#brief [data-time]')
+  let time = '', step = fixed ? 1 : 0, previous = step
+  const selectTime = value => {
+    time = value
+    choices.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.time === time)))
+  }
+  selectTime('')
+  choices.forEach(button => button.onclick = () => selectTime(button.dataset.time))
+  const renderStep = n => {
+    step = n
+    const service = Number(picker.value)
+    const context = project ? 'По примеру «' + project.name + '»' : services[service]?.[0]
+    const count = fixed ? 2 : 3
+    const current = step + 1 - Number(fixed)
+    $('#step-count').textContent = 'Шаг ' + current + ' из ' + count
+    all('#brief .meter i').forEach((el,i) => {
+      el.hidden = i >= count
+      el.classList.toggle('filled', i < current)
+    })
+    $('#task').textContent = ['Что нужно сделать?', 'К какому сроку?', 'Куда отправим запрос?'][step]
+    $('#hint').textContent = [
+      'Выберите услугу. Если пока сомневаетесь, поможем определиться в переписке.',
+      (context ? context + '. ' : '') + 'Укажите желаемый срок. Точную дату согласуем с вами.',
+      (context || 'Обсуждение проекта') + (time ? ' · ' + time : '. Сроки обсудим в переписке.')
+    ][step]
+    const panels = ['service','time','send']
+    panels.forEach((name,i) => { $('#' + name + '-step').hidden = i !== step })
+    $('#back-step').hidden = step === 0 || (fixed && step === 1)
+    $('#next-step').hidden = step === 2
+    $('#skip-step').hidden = step !== 0
+    $('#next-step').textContent = step === 0 ? 'Далее' : 'К контактам'
+    $('#brief details').open = false
+    updateDraft(service, project, time)
+    brief.scrollTop = 0
+    if (brief.open) {
+      $('#task').focus({preventScroll:true})
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && $('#brief-body').animate)
+        $('#brief-body').animate([{opacity:0.45, transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'})
+    }
+  }
+  $('#next-step').onclick = () => { previous = step; renderStep(step + 1) }
+  $('#skip-step').onclick = () => { previous = 0; selectTime(''); renderStep(2) }
+  $('#back-step').onclick = () => renderStep(step === 2 ? previous : 0)
+  renderStep(step)
   brief.showModal()
   brief.scrollTop = 0
   track('estimate_open', source)
 }
-function updateDraft(index, project) {
+function updateDraft(index, project, time) {
   source = {
     service: index < 0 ? 'general' : verticals[index][0],
     project: project?.id || 'none',
   }
   pause()
-  $('#task').textContent = project
-    ? 'По примеру «' + project.name + '»'
-    : index >= 0 && $('#need').hidden
-      ? services[index][0]
-      : 'Обсудим проект?'
-  $('#hint').textContent =
-    index < 0
-      ? 'Опишите задачу в двух словах. Если есть фото или ссылка, приложите их. В ответ назовём стоимость и сроки.'
-      : verticals[index][5] + ' Назовём стоимость и сроки.'
-  $('#telegram').href = tg(index, project)
+  const draft = compose(index, project, time)
+  $('#telegram').href = channel + '?text=' + encodeURIComponent(draft)
   $('#email').href =
     mailTo +
     '?subject=' +
     encodeURIComponent('Расчёт проекта · ' + (project?.name || services[index]?.[0] || 'ПОДАЧА')) +
     '&body=' +
-    encodeURIComponent(compose(index, project))
+    encodeURIComponent(draft)
   $('.explain').textContent = project
     ? 'Ссылку на работу добавили в черновик. Дополните его и отправьте в приложении.'
-    : 'Дополните черновик в приложении и отправьте сообщение.'
+    : 'Откроется черновик. ' + (index < 0 ? 'Опишите задачу и отправьте сообщение.' : verticals[index][5])
   $('#note').textContent = ''
-  $('#draft').dataset.copy = compose(index, project)
+  $('#draft').dataset.copy = draft
 }
 async function copyToClipboard(text, status, success) {
   try {
