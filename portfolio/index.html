@@ -18,6 +18,18 @@
 <link rel="preload" href="/assets/golos-text-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css?v=17"><link rel="stylesheet" href="/oberton.css?v=15">
 <link rel="stylesheet" href="/sites.css?v=15">
+<style>/* External partner reel links, visually distinct from studio work. */
+.partner-reels{margin:clamp(36px,6vw,90px) 0 0;padding-top:clamp(24px,3vw,48px);border-top:1px solid currentColor}
+.partner-reels-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:clamp(20px,3vw,36px)}
+.partner-reels-head h3{margin:0;font:inherit;font-size:clamp(42px,5vw,92px);letter-spacing:-.065em;line-height:1}
+.partner-reels-head p{max-width:330px;font-size:15px;line-height:1.55;margin:0;color:var(--line)}
+.partner-reels-list{border-top:1px solid rgba(255,255,255,.25)}
+.partner-reels-list a{display:grid;grid-template-columns:3rem 1fr auto;align-items:center;gap:12px;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.25);text-decoration:none;transition:opacity .2s}
+.partner-reels-list a:hover{opacity:.7}.partner-reels-list a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.reel-no,.reel-source{font-size:13px;font-variant-numeric:tabular-nums}.reel-title{font-size:clamp(18px,2.1vw,30px);letter-spacing:-.035em}.reel-source span{margin-left:7px}
+@media(max-width:600px){.partner-reels-head{display:block}.partner-reels-head p{margin-top:12px}.partner-reels-list a{grid-template-columns:2rem minmax(0,1fr) auto;gap:8px;padding:17px 0}.reel-title{font-size:17px}.reel-source{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.partner-reels-list a{transition:none}}
+</style>
 </head>
 <body id="top">
 <a class="skip" href="#work">Перейти к работам</a>
@@ -46,7 +58,15 @@
 <figure><video controls playsinline preload="none" width="1280" height="720" data-poster="/assets/soda-poster.webp" src="/assets/soda.mp4" aria-label="Volna, реклама лимонада"></video><figcaption><a href="#p/soda">Volna <b class="arrow"></b></a><span>Предметная реклама / 16:9</span></figcaption></figure>
 <figure><video controls playsinline preload="none" width="720" height="1280" data-poster="/assets/orb-poster.webp" src="/assets/orb.mp4" aria-label="Формы звука, афиша фестиваля"></video><figcaption><a href="#p/orb">Формы звука <b class="arrow"></b></a><span>Афиша / 9:16</span></figcaption></figure>
 <figure><video controls playsinline preload="none" width="1280" height="720" data-poster="/assets/tempo-poster.webp" src="/assets/tempo.mp4" aria-label="Разбег, клубная заставка"></video><figcaption><a href="#p/tempo">Разбег <b class="arrow"></b></a><span>Заставка / 16:9</span></figcaption></figure>
-</div><button class="outline" data-ask="Видео и анимация">Рассчитать стоимость ролика <b class="arrow"></b></button></section>
+</div><button class="outline" data-ask="Видео и анимация">Рассчитать стоимость ролика <b class="arrow"></b></button><aside id="partners" class="partner-reels" aria-labelledby="partner-reels-title">
+  <div class="partner-reels-head"><h3 id="partner-reels-title">Партнёры<em>.</em></h3><p>Видеоработы партнёров студии. Смотрите оригиналы на внешней площадке.</p></div>
+  <div class="partner-reels-list">
+    <a href="https://www.instagram.com/reel/DhPRW7TuEC1/" target="_blank" rel="noopener noreferrer"><span class="reel-no">01</span><span class="reel-title">Видео проекта</span><span class="reel-source">Instagram <span aria-hidden="true">↗</span></span></a>
+    <a href="https://www.instagram.com/reel/DfrO3WnsOTV/" target="_blank" rel="noopener noreferrer"><span class="reel-no">02</span><span class="reel-title">Видео проекта</span><span class="reel-source">Instagram <span aria-hidden="true">↗</span></span></a>
+    <a href="https://www.instagram.com/reel/DgnMyU8xcec/" target="_blank" rel="noopener noreferrer"><span class="reel-no">03</span><span class="reel-title">Видео проекта</span><span class="reel-source">Instagram <span aria-hidden="true">↗</span></span></a>
+  </div>
+</aside>
+</section>
 <section id="compare" aria-label="Кампания Volna">
 <div class="head"><h2>Одна кампания<em>.</em><br><i>Три формата</i></h2><p>Как показать лимонад Volna на улице, в соцсетях и в каталоге? Для каждого формата мы выбрали свой акцент.</p></div>
 <div class="formats">
